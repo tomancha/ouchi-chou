@@ -32,7 +32,8 @@ html, body { height:100%; margin:0; }
 body { background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.7; letter-spacing:0.02em;
   -webkit-text-size-adjust:100%; overscroll-behavior:none; }
 
-.app { position:relative; height:100%; max-width:560px; margin:0 auto; background:var(--page); overflow:hidden;
+/* 高さで決めず、画面の上下の端に貼りつける（ホーム画面から開くと、iPhone が時計の欄の分まで高さに入れてずれるため） */
+.app { position:fixed; top:0; bottom:0; left:0; right:0; max-width:560px; margin:0 auto; background:var(--page); overflow:hidden;
   display:flex; flex-direction:column; }
 .top { display:flex; align-items:center; gap:var(--s2); background:var(--surface); border-bottom:1px solid var(--line);
   padding:calc(var(--s2) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) var(--s2) max(16px, env(safe-area-inset-left, 0px)); }
@@ -230,7 +231,7 @@ textarea { resize:vertical; }
 </div>
 
 <script>
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 // ロコの顔のドット絵（メモ箱のアイコンから、右下の印を除いたもの）
 const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {

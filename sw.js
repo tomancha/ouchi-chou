@@ -1,6 +1,6 @@
 // 電波がなくても開けるように、ページを iPhone の中に覚えさせておく
 // 直したら CACHE の番号を VERSION と同じにする（古いページが残らないように）
-const CACHE = 'ouchi-chou-1.0.0';
+const CACHE = 'ouchi-chou-1.0.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

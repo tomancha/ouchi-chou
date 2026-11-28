@@ -43,15 +43,20 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 
 .notices { display:flex; flex-direction:column; gap:var(--s1); margin-bottom:var(--s2); }
 .notices:empty { display:none; }
-.notice { display:flex; align-items:center; gap:var(--s2); padding:var(--s2) var(--s3); border-radius:var(--r-m);
+.notice { display:flex; align-items:center; gap:var(--s2); padding:var(--s2) var(--s1) var(--s2) var(--s3); border-radius:var(--r-m);
   background:var(--surface); border:1px solid var(--line); font-size:16px; line-height:1.5; animation:enter var(--d-enter) var(--e-enter); }
 .notice.warn { background:var(--warn-soft); border-color:transparent; color:var(--ink); }
-.notice[data-go] { cursor:pointer; }
+.notice-t { flex:1; min-width:0; display:flex; align-items:center; gap:var(--s2); }
+.notice-t[data-go] { cursor:pointer; }
 .notice .go { margin-left:auto; color:var(--ink-2); font-weight:700; }
+.notice-x { flex-shrink:0; width:44px; height:44px; margin:calc(var(--s1) * -1) 0; border:0; border-radius:var(--r-m); background:none;
+  color:var(--ink-2); font:700 16px/1 var(--sans); cursor:pointer; touch-action:manipulation; transition:transform var(--d-press) var(--e-std); }
+.notice-x:active { transform:scale(0.94); background:rgba(0,0,0,0.06); }
 
 .body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
   padding:var(--s2) max(16px, env(safe-area-inset-right, 0px)) var(--s4) max(16px, env(safe-area-inset-left, 0px)); }
 .view { display:flex; flex-direction:column; gap:var(--s2); }
+.stack-0 { display:flex; flex-direction:column; gap:var(--s2); }
 h2 { margin:var(--s3) 0 0; font-size:16px; line-height:1.5; font-weight:700; color:var(--ink-2); }
 h2.dim { color:var(--muted); }
 h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; color:var(--ink-2); }
@@ -59,7 +64,49 @@ h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; col
 .ver { margin:var(--s4) 0 0; color:var(--muted); font-size:14px; text-align:center; }
 
 .actions { display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); }
-.actions .btn:last-child { grid-column:1 / -1; }
+.actions .btn { width:100%; line-height:1.3; }
+
+/* 直す：入口と、その中身の画面 */
+.panel { display:flex; flex-direction:column; gap:var(--s2); }
+.panel.in { animation:enter var(--d-enter) var(--e-enter); }
+.go-sub { background:none; border-left:0; border-right:0; border-bottom:0; font:inherit; color:inherit; text-align:left; cursor:pointer; min-height:64px; touch-action:manipulation; }
+.go-sub:active { background:var(--page); }
+.menu-ic { font-size:24px; width:32px; text-align:center; flex-shrink:0; }
+.go-sub .chev, .back { color:var(--ink-2); font-weight:700; }
+.back { align-self:flex-start; min-height:44px; padding:0 var(--s2) 0 0; border:0; background:none; font:700 16px/1 var(--sans); cursor:pointer; }
+.sub-title { margin:0; font-size:20px; color:var(--ink); }
+.aisle-name { flex:1; min-height:44px; border:0; background:none; text-align:left; font:16px/1.5 var(--sans); color:var(--ink); cursor:pointer; padding:0; }
+.aisle-name:active { color:var(--ink-2); }
+.del-box { display:flex; flex-direction:column; gap:var(--s2); margin-top:var(--s3); padding:var(--s2) 0; }
+.del-box .sheet-btns { margin-top:0; }
+.del-box .sheet-btns .danger { margin-right:0; }
+
+/* 1回の量のボタン：押した1つだけ緑 */
+.amounts { display:grid; grid-template-columns:repeat(6, 1fr); gap:var(--s1); }
+.amt { padding:var(--s2) 0; font-variant-numeric:tabular-nums; }
+.amt.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+.wide-amt { grid-column:1 / -1; }
+.free-amt { display:flex; align-items:center; gap:var(--s2); margin-top:var(--s2); font-size:14px; color:var(--ink-2); }
+.free-amt input { width:120px; min-height:36px; padding:var(--s1) var(--s2); font-size:16px; }
+
+/* 使いかけ */
+.open-btn, .open-tag { border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-2); font:14px/1.5 var(--sans); cursor:pointer; }
+.open-tag { background:var(--warn-soft); border-color:transparent; color:var(--ink); }
+
+/* 開いたときの「ごはん食べた？」。画面いっぱいに出して、あとでで閉じられる */
+.ask { position:absolute; inset:0; z-index:4; background:var(--page); overflow-y:auto; display:flex;
+  opacity:0; transition:opacity var(--d-exit) var(--e-exit); }
+.ask.in { opacity:1; transition:opacity var(--d-enter) var(--e-enter); }
+.ask-in { margin:auto; width:100%; display:flex; flex-direction:column; align-items:center; gap:var(--s3);
+  padding:calc(var(--s4) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--s4) + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.ask-roco { width:64px; height:64px; display:block; }
+.ask-roco svg { width:100%; height:100%; image-rendering:pixelated; }
+.ask-hi { margin:0; font-size:20px; line-height:1.5; font-weight:700; text-align:center; }
+.ask-card { width:100%; display:flex; flex-direction:column; align-items:center; gap:var(--s2); padding:var(--s3);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); animation:enter var(--d-enter) var(--e-enter); }
+.ask-card .hint { text-align:center; }
+.btn.big { width:100%; min-height:72px; font-size:20px; border-radius:var(--r-l); }
+.btn.later { min-width:160px; }
 
 .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); padding:0 var(--s3); }
 .card.stack { display:flex; flex-direction:column; gap:var(--s2); padding:var(--s3); }
@@ -69,6 +116,19 @@ h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; col
 .name { font-weight:700; line-height:1.4; overflow-wrap:anywhere; }
 .sub { color:var(--muted); font-size:14px; line-height:1.3; display:flex; gap:var(--s1); align-items:center; flex-wrap:wrap; }
 .tag { border:1px solid var(--line-strong); color:var(--ink-2); border-radius:var(--r-s); padding:0 var(--s1); font-size:14px; line-height:1.3; }
+.rtag { background:var(--page); color:var(--ink-2); border-radius:var(--r-s); padding:0 var(--s1); font-size:14px; line-height:1.5; white-space:nowrap; }
+
+/* 献立：ご飯ごとに畳める */
+details.meal { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); }
+details.meal summary { list-style:none; display:flex; align-items:center; gap:var(--s2); min-height:52px; padding:0 var(--s3);
+  font-weight:700; cursor:pointer; }
+details.meal summary::-webkit-details-marker { display:none; }
+details.meal summary > span:first-child { flex:1; }
+details.meal .cnt { color:var(--muted); font-size:14px; font-weight:400; }
+details.meal .chev { color:var(--ink-2); transition:transform var(--d-move) var(--e-std); }
+details.meal[open] .chev { transform:rotate(90deg); }
+.meal-in { display:flex; flex-direction:column; gap:var(--s2); padding:0 var(--s3) var(--s3); animation:enter var(--d-enter) var(--e-enter); }
+.meal-in .btn.wide { margin-top:0; }
 
 .stepper { display:flex; align-items:center; gap:var(--s1); flex-shrink:0; }
 .step { width:44px; height:44px; border-radius:var(--r-m); border:1px solid var(--line-strong); background:var(--surface);
@@ -113,13 +173,17 @@ h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; col
 .lbl { font-size:14px; line-height:1.3; color:var(--ink-2); font-weight:700; }
 input, select, textarea { width:100%; min-height:44px; padding:var(--s2); border:1px solid var(--line-strong); border-radius:var(--r-m);
   background:var(--surface); color:var(--ink); font:16px/1.5 var(--sans); }
-input.err { border-color:var(--bad); background:var(--bad-soft); }
+select:disabled { background:var(--page); color:var(--muted); }
+input.err, select.err { border-color:var(--bad); background:var(--bad-soft); }
 textarea { resize:vertical; }
 .form { display:flex; flex-direction:column; gap:var(--s1); }
 .form .lbl { margin-top:var(--s2); }
+.form .hint { margin-top:var(--s1); }
 .two { display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); }
 .two > div { display:flex; flex-direction:column; gap:var(--s1); min-width:0; }
 .two .lbl { margin-top:var(--s2); }
+.checkline { display:flex; align-items:center; gap:var(--s2); min-height:44px; margin-top:var(--s1); cursor:pointer; }
+.checkline input { width:24px; min-height:24px; height:24px; accent-color:var(--primary); flex-shrink:0; }
 
 .tabs { display:grid; grid-template-columns:repeat(3, 1fr); background:var(--surface); border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom, 0px); }
@@ -153,6 +217,10 @@ textarea { resize:vertical; }
 .toast.in { opacity:1; transform:none; transition:opacity var(--d-enter) var(--e-enter), transform var(--d-enter) var(--e-enter); }
 .toast > span:first-child { width:28px; height:28px; flex-shrink:0; }
 .toast.in > span:first-child { animation:hop var(--d-move) var(--e-std); }
+#toast-text { flex:1; min-width:0; }
+.toast-btn { flex-shrink:0; min-height:36px; padding:var(--s1) var(--s2); border:1px solid #fff; border-radius:var(--r-m); background:none;
+  color:#fff; font:700 16px/1 var(--sans); cursor:pointer; touch-action:manipulation; transition:transform var(--d-press) var(--e-std); }
+.toast-btn:active { transform:scale(0.97); }
 
 @keyframes enter { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
 @keyframes hop { 0%,100% { transform:none; } 50% { transform:translateY(-6px); } }
@@ -176,9 +244,9 @@ textarea { resize:vertical; }
     <div class="notices" id="notices"></div>
     <!-- おうち -->
     <section class="view" id="view-home" hidden>
+      <div id="meal-acts"></div>
       <div class="actions">
         <button class="btn" id="act-make">🧊 袋を作った</button>
-        <button class="btn" id="act-use">🍲 袋を使った</button>
         <button class="btn" id="act-rice">🍚 ご飯を炊いた</button>
       </div>
       <div id="home-list"></div>
@@ -192,30 +260,49 @@ textarea { resize:vertical; }
 
     <!-- 直す -->
     <section class="view" id="view-edit" hidden>
-      <h2>品目</h2>
-      <div id="edit-items"></div>
-      <button class="btn wide" id="item-add">＋ 品目を足す</button>
-
-      <h2>売り場の順番</h2>
-      <p class="hint">買い物リストに出る順番です。いつも行くスーパーの回る順にしておくと便利です。</p>
-      <ol class="aisles" id="edit-aisles"></ol>
-
-      <h2>冷凍の設定</h2>
-      <div class="card" id="edit-freeze"></div>
-
-      <h2>1袋に入れる材料</h2>
-      <p class="hint">品目の「1袋に入れる量」で決まります。変えるときは品目の「直す」から。</p>
-      <div class="card" id="edit-recipe"></div>
-
-      <h2>控え</h2>
-      <p class="hint">データはこの iPhone の中だけにあります。ときどき控えをコピーして、メモアプリに貼っておくと安心です。</p>
-      <div class="card stack">
-        <button class="btn wide" id="backup-copy">控えをコピー</button>
-        <label for="backup-text" class="lbl">控えから戻す（貼り付けてから押す）</label>
-        <textarea id="backup-text" rows="3" placeholder="ここに控えを貼り付け"></textarea>
-        <button class="btn wide" id="backup-restore">控えから戻す</button>
+      <!-- 入口 -->
+      <div class="panel" data-sub="">
+        <div class="card list" id="edit-menu"></div>
+        <p class="ver" id="ver"></p>
       </div>
-      <p class="ver" id="ver"></p>
+
+      <!-- 献立 -->
+      <div class="panel" data-sub="meals" hidden>
+        <button class="back" data-back>‹ 戻る</button>
+        <h2 class="sub-title">🍳 献立</h2>
+        <p class="hint">置いておきたい数は「1回の量 × 何日分」を、品目の数に足して出します。</p>
+        <div id="edit-meals" class="stack-0"></div>
+      </div>
+
+      <!-- 品目（冷凍ご飯の数も） -->
+      <div class="panel" data-sub="items" hidden>
+        <button class="back" data-back>‹ 戻る</button>
+        <h2 class="sub-title">📦 品目</h2>
+        <div id="edit-items"></div>
+        <button class="btn wide" id="item-add">＋ 品目を足す</button>
+      </div>
+
+      <!-- 売り場 -->
+      <div class="panel" data-sub="aisles" hidden>
+        <button class="back" data-back>‹ 戻る</button>
+        <h2 class="sub-title">🏪 売り場</h2>
+        <p class="hint">買い物リストに出る順番です。いつも行くスーパーの回る順にしておくと便利です。名前を押すと、名前を変えたり消したりできます。</p>
+        <ol class="aisles" id="edit-aisles"></ol>
+        <button class="btn wide" id="aisle-add">＋ 売り場を足す</button>
+      </div>
+
+      <!-- 控え -->
+      <div class="panel" data-sub="backup" hidden>
+        <button class="back" data-back>‹ 戻る</button>
+        <h2 class="sub-title">💾 控え</h2>
+        <p class="hint">データはこの iPhone の中だけにあります。ときどき控えをコピーして、メモアプリに貼っておくと安心です。</p>
+        <div class="card stack">
+          <button class="btn wide" id="backup-copy">控えをコピー</button>
+          <label for="backup-text" class="lbl">控えから戻す（貼り付けてから押す）</label>
+          <textarea id="backup-text" rows="3" placeholder="ここに控えを貼り付け"></textarea>
+          <button class="btn wide" id="backup-restore">控えから戻す</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -225,13 +312,14 @@ textarea { resize:vertical; }
     <button class="tab" role="tab" data-view="edit" aria-selected="false"><span class="ti">✏️</span>直す</button>
   </nav>
 
+  <div class="ask" id="ask" hidden role="dialog" aria-modal="true"></div>
   <div class="overlay" id="overlay" hidden></div>
   <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
-  <div class="toast" id="toast" hidden><span data-roco="face"></span><span id="toast-text"></span></div>
+  <div class="toast" id="toast" hidden><span data-roco="face"></span><span id="toast-text"></span><button class="toast-btn" id="toast-undo" hidden>元に戻す</button></div>
 </div>
 
 <script>
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 
 // ロコの顔のドット絵（メモ箱のアイコンから、右下の印を除いたもの）
 const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
@@ -262,20 +350,24 @@ document.querySelectorAll('[data-roco]').forEach(el => el.innerHTML = ROCO);
 // ---- 決まった並び ----
 const PLACES = [
   {id:'冷蔵', icon:'❄️'}, {id:'冷凍', icon:'🧊'}, {id:'常温', icon:'🏠'}, {id:'日用品', icon:'🧴'}];
-const AISLE_ICON = {'野菜・果物':'🥬','肉・魚':'🍗','卵・乳製品':'🥚','米・パン・麺':'🍞','冷凍':'🧊','缶詰・乾物':'🥫','調味料':'🧂','日用品':'🧻'};
+const AISLE_ICON = {'野菜・果物':'🥬','肉':'🥩','魚':'🐟','肉・魚':'🍗','未設定':'❔','卵・乳製品':'🥚','米・パン・麺':'🍞','冷凍':'🧊','缶詰・乾物':'🥫','調味料':'🧂','日用品':'🧻'};
+// 献立（朝・昼）。晩は冷凍の袋で、品目の「1袋に入れる量」で決まる
+const MEALS = [['朝', '朝ごはん'], ['昼', '昼ごはん']];
+const MEAL_ICON = {朝:'🍳', 昼:'🥪', 晩:'🌙'};
+const UNSET = '未設定';
 
-// ---- 最初に入れておくデータ（数はみんな 0 から） ----
+// ---- 最初に入れておくデータ（数はみんな 0 から。献立は入れない） ----
 function firstData() {
   const it = (name, place, aisle, unit, target, perBag, onDay) => ({name, place, aisle, unit, have:0, target, perBag, ...(onDay ? {onDay:true} : {})});
   return {
-    aisles: ['野菜・果物','肉・魚','卵・乳製品','米・パン・麺','冷凍','缶詰・乾物','調味料','日用品'],
+    aisles: ['野菜・果物','肉','魚','卵・乳製品','米・パン・麺','冷凍','缶詰・乾物','調味料','日用品',UNSET],
     targetBags: 4,
     riceTarget: 6,
     bags: [],
     rice: [],
     checked: [],
     items: [
-      it('鶏もも肉', '冷蔵', '肉・魚', '枚', 0, 0.5),
+      it('鶏もも肉', '冷蔵', '肉', '枚', 0, 0.5),
       it('玉ねぎ', '常温', '野菜・果物', '個', 0, 0.25),
       it('にんじん', '冷蔵', '野菜・果物', '本', 0, 0.25),
       it('しめじ', '冷蔵', '野菜・果物', '袋', 0, 0.25),
@@ -295,33 +387,52 @@ function firstData() {
 }
 
 // ---- 保存（この iPhone の中だけ） ----
+// 品目の id は読むたびに振り直す。チェックと献立の材料は「何番目の品目か」で保存する
 const KEY = 'ouchi-chou';
 let S, nextId = 1;
+let hidden = [];   // ✕ で消した知らせ（保存しない。開き直すとまた出る）
 function fromData(d) {
   nextId = 1;
   const base = firstData();
+  const aisles = Array.isArray(d.aisles) && d.aisles.length ? [...d.aisles] : base.aisles;
+  const unset = d.unset && aisles.includes(d.unset) ? d.unset : UNSET;
+  if (!aisles.includes(unset)) aisles.push(unset);   // 古いデータには「未設定」が無い
+  const items = (Array.isArray(d.items) ? d.items : []).map(r => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0,
+    perBag:+r.perBag || 0, pack:Math.max(0, Math.round(+r.pack || 0)), trackOpen:!!r.trackOpen, opened:!!r.opened}));
+  const ids = items.map(i => i.id);
+  const meals = MEALS.map(([key, name]) => {
+    const m = (Array.isArray(d.meals) ? d.meals : []).find(x => x && x.key === key) || {};
+    const parts = (Array.isArray(m.parts) ? m.parts : []).map(p => ({ref:p.ref === 'rice' ? 'rice' : ids[p.ref], per:Math.max(0, +p.per || 0)}))
+      .filter(p => p.ref !== undefined);
+    return {key, name, days:Math.max(1, Math.round(+m.days || 3)), last:m.last || null, parts};
+  });
+  const skip = d.skip && Array.isArray(d.skip[todayStr()]) ? {[todayStr()]: d.skip[todayStr()]} : {};
   return {
-    aisles: Array.isArray(d.aisles) && d.aisles.length ? d.aisles : base.aisles,
+    aisles, unset,
+    icons: d.icons && typeof d.icons === 'object' ? d.icons : {},
     targetBags: Math.max(1, +d.targetBags || base.targetBags),
     riceTarget: Math.max(1, +d.riceTarget || base.riceTarget),
     bags: Array.isArray(d.bags) ? d.bags : [],
     rice: Array.isArray(d.rice) ? d.rice : [],
-    checked: new Set(Array.isArray(d.checked) ? d.checked : []),
-    items: (d.items || []).map(r => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0, perBag:+r.perBag || 0})),
+    checked: new Set((Array.isArray(d.checked) ? d.checked : []).map(k => ids[k]).filter(Boolean)),
+    items, meals,
+    dinnerLast: d.dinnerLast || null,
+    skip,
   };
 }
 function toData() {
-  return {v:1, aisles:S.aisles, targetBags:S.targetBags, riceTarget:S.riceTarget, bags:S.bags, rice:S.rice,
+  const idx = id => S.items.findIndex(i => i.id === id);
+  return {v:2, aisles:S.aisles, unset:S.unset, icons:S.icons, targetBags:S.targetBags, riceTarget:S.riceTarget, bags:S.bags, rice:S.rice,
     checked:S.items.filter(i => S.checked.has(i.id)).map(i => S.items.indexOf(i)),
-    items:S.items.map(({id, ...r}) => r)};
+    items:S.items.map(({id, ...r}) => r),
+    meals:S.meals.map(m => ({key:m.key, days:m.days, last:m.last, parts:m.parts.map(p => ({ref:p.ref === 'rice' ? 'rice' : idx(p.ref), per:p.per}))})),
+    dinnerLast:S.dinnerLast, skip:S.skip};
 }
 function load() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   const first = !d;
   S = fromData(d || firstData());
-  // チェックは「何番目の品目か」で保存しているので、id に直す
-  if (d && Array.isArray(d.checked)) S.checked = new Set(d.checked.map(k => S.items[k] && S.items[k].id).filter(Boolean));
   return first;
 }
 function save() {
@@ -332,32 +443,61 @@ function save() {
 // ---- 日付 ----
 const pad = n => String(n).padStart(2, '0');
 const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+const nowStr = () => { const t = new Date(); return `${todayStr()}T${pad(t.getHours())}:${pad(t.getMinutes())}`; };
+const mins = () => { const t = new Date(); return t.getHours() * 60 + t.getMinutes(); };
 const days = d => Math.round((new Date(todayStr() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000);
 const md = d => { const t = new Date(d + 'T12:00:00'); return `${t.getMonth() + 1}月${t.getDate()}日`; };
 
-// ---- 計算 ----
+// ---- 数の書き方 ----
 const fmt = n => (Math.round(n * 100) / 100).toString();
+const fmtPer = p => { for (const d of [1,2,3,4]) { const n = Math.round(p * d); if (n && Math.abs(p * d - n) < 0.01) return d === 1 ? String(n) : `${n}/${d}`; } return fmt(p); };
+// 家にある数：整数と分数で（例：2/3、1と1/2）
+const fmtAmt = n => { const w = Math.floor(n + 1e-9), f = n - w; if (f < 0.01) return String(w); const fr = fmtPer(f); return w ? `${w}と${fr}` : fr; };
+const round2 = n => Math.round(n * 100) / 100;
+const parsePer = s => { s = String(s).trim().replace('／', '/'); const m = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)$/); return m ? +m[1] / +m[2] : +s; };
+
+// ---- 計算 ----
+const meal = key => S.meals.find(m => m.key === key);
 const makeCount = () => Math.max(0, S.targetBags - S.bags.length);
 // 袋のために要る量（ジャガイモは当日に入れるので、残っている袋の分も入れる）
 const bagNeed = it => !it.perBag ? 0 : it.perBag * (it.onDay ? S.bags.length + makeCount() : makeCount());
-const buyCount = it => { const x = it.target + bagNeed(it) - it.have; return x > 1e-9 ? Math.ceil(x - 1e-9) : 0; };
+// 献立のために要る量（1回の量 × 何日分）
+const mealPer = (it, m) => m.parts.filter(p => p.ref === it.id).reduce((a, p) => a + p.per, 0);
+const mealNeed = it => S.meals.reduce((a, m) => a + mealPer(it, m) * m.days, 0);
+// 何のために要るかの印：[絵文字, 置いておく量, 1回の量]
+const uses = it => [...S.meals.filter(m => mealPer(it, m)).map(m => [MEAL_ICON[m.key], mealPer(it, m) * m.days, mealPer(it, m)]),
+  ...(bagNeed(it) ? [[MEAL_ICON.晩, bagNeed(it), it.perBag]] : [])];
+// 要る数（品目の単位で）。パック売りは、買う数をパックで出す
+const needCount = it => { const x = it.target + bagNeed(it) + mealNeed(it) - it.have; return x > 1e-9 ? x : 0; };
+const buyCount = it => { const x = needCount(it); return x ? (it.pack ? Math.ceil(x / it.pack - 1e-9) : Math.ceil(x - 1e-9)) : 0; };
+const buyLabel = it => it.pack ? `${buyCount(it)}パック` : `${buyCount(it)}${it.unit}`;
+const buyAdd = it => it.pack ? buyCount(it) * it.pack : buyCount(it);
+// 量を決めない品目（献立にも袋にも量が無い物）は、未開封を数えて「使いかけ」の札を付けられる
+const looseItem = it => it.trackOpen && !it.perBag && !S.meals.some(m => mealPer(it, m));
+const dinnerParts = () => S.items.filter(i => i.perBag);
+const partName = p => p.ref === 'rice' ? '冷凍ご飯' : (S.items.find(i => i.id === p.ref) || {}).name || '';
+const partUnit = p => p.ref === 'rice' ? '個' : (S.items.find(i => i.id === p.ref) || {}).unit || '';
 
 // ---- 表示 ----
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const aisleIcon = a => AISLE_ICON[a] || '🛍️';
+const aIcon = a => S.icons[a] || AISLE_ICON[a] || '🏷️';
+const placeIcon = x => (PLACES.find(p => p.id === x) || {}).icon || '';
+const opt = (list, cur, icon = () => '') => list.map(x => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${icon(x)} ${esc(x)}</option>`).join('');
+const rtags = (list, withNum, unit) => list.map(([e, n]) => `<span class="rtag">${e}${withNum ? ' ' + esc(fmtAmt(n) + unit) : ''}</span>`).join('');
 
 function renderNotices() {
   const out = [];
   const n = S.bags.length, mk = makeCount();
-  if (n <= 1) out.push({k:'info', t:`🧊 冷凍の袋があと${n}つ。${mk}袋作る材料を、買い物リストに出しています`, go:'shop'});
+  if (n <= 1) out.push({k:'info', id:`fewBags:${n}`, t:`🧊 冷凍の袋があと${n}つ。${mk}袋作る材料を、買い物リストに出しています`, go:'shop'});
   const oldBags = S.bags.filter(d => days(d) >= 21);
-  if (oldBags.length) out.push({k:'warn', t:`⚠️ ${md(oldBags[0])}に作った袋が${oldBags.length}つ、3週間たちました。早めに食べよう`});
-  if (S.rice.length <= S.riceTarget / 2) out.push({k:'info', t:`🍚 冷凍ご飯があと${S.rice.length}個。そろそろ炊こう`});
+  if (oldBags.length) out.push({k:'warn', id:`oldBag:${oldBags[0]}`, t:`⚠️ ${md(oldBags[0])}に作った袋が${oldBags.length}つ、3週間たちました。早めに食べよう`});
+  if (S.rice.length <= S.riceTarget / 2) out.push({k:'info', id:`fewRice:${S.rice.length}`, t:`🍚 冷凍ご飯があと${S.rice.length}個。そろそろ炊こう`});
   const oldRice = S.rice.filter(d => days(d) >= 30);
-  if (oldRice.length) out.push({k:'warn', t:`⚠️ ${md(oldRice[0])}に炊いた冷凍ご飯が${oldRice.length}個、1か月たちました。早めに食べよう`});
-  $('notices').innerHTML = out.map(o =>
-    `<div class="notice ${o.k}"${o.go ? ` data-go="${o.go}" role="button" tabindex="0"` : ''}>${esc(o.t)}${o.go ? '<span class="go">›</span>' : ''}</div>`).join('');
+  if (oldRice.length) out.push({k:'warn', id:`oldRice:${oldRice[0]}`, t:`⚠️ ${md(oldRice[0])}に炊いた冷凍ご飯が${oldRice.length}個、1か月たちました。早めに食べよう`});
+  $('notices').innerHTML = out.filter(o => !hidden.includes(o.id)).map(o =>
+    `<div class="notice ${o.k}"><span class="notice-t"${o.go ? ` data-go="${o.go}" role="button" tabindex="0"` : ''}>${esc(o.t)}${o.go ? '<span class="go">›</span>' : ''}</span>
+      <button class="notice-x" data-hide="${o.id}" aria-label="この知らせを消す">✕</button></div>`).join('');
 }
 
 function stepper(key, val) {
@@ -369,27 +509,37 @@ function stepper(key, val) {
 }
 
 function renderHome() {
+  // 材料が入っているご飯だけ、「食べた」ボタンを出す
+  const eats = [...S.meals.filter(m => m.parts.length), ...(dinnerParts().length ? [{key:'晩', name:'晩ごはん'}] : [])];
+  $('meal-acts').innerHTML = eats.length ? `<div class="actions">${eats.map(m =>
+    `<button class="btn" data-eat="${m.key}">${MEAL_ICON[m.key]} ${m.name}食べた</button>`).join('')}</div>` : '';
   let h = '';
   PLACES.forEach(p => {
     const rows = [];
     if (p.id === '冷凍') {
-      rows.push(row('冷凍の袋', stepper('bags', S.bags.length), `置いておきたい ${S.targetBags}袋`, true));
-      rows.push(row('冷凍ご飯', stepper('rice', S.rice.length), `置いておきたい ${S.riceTarget}個`, true));
+      rows.push(row('冷凍の袋', stepper('bags', S.bags.length), esc(`置いておきたい ${S.targetBags}袋`)));
+      rows.push(row('冷凍ご飯', stepper('rice', S.rice.length), esc(`置いておきたい ${S.riceTarget}個`)));
     }
     S.items.filter(i => i.place === p.id).forEach(i => {
-      const parts = [];
-      if (i.target) parts.push(`置いておきたい ${i.target}${i.unit}`);
-      if (bagNeed(i)) parts.push(`袋の分 ${fmt(bagNeed(i))}${i.unit}`);
-      rows.push(row(i.name, stepper('i' + i.id, fmt(i.have)), parts.length ? parts.join('・') : '数えるだけ', false, buyCount(i) > 0));
+      // 量を決めない物：数は未開封だけ。使いかけは札で見せる
+      const loose = looseItem(i);
+      const words = [];
+      if (loose) words.push('未開封を数える');
+      if (i.target) words.push(`置いておきたい ${i.target}${i.unit}`);
+      const open = !loose ? '' : i.opened
+        ? `<button class="rtag open-tag" data-opened="${i.id}" aria-label="使いかけを使い切った">🔓 使いかけ ✕</button>`
+        : i.have >= 1 ? `<button class="rtag open-btn" data-open="${i.id}">開けた</button>` : '';
+      const sub = esc(words.join('・')) + rtags(uses(i), true, i.unit) + open;
+      rows.push(row(i.name, stepper('i' + i.id, fmtAmt(i.have)), sub || '数えるだけ', buyCount(i) > 0));
     });
     if (!rows.length) return;
     h += `<h2>${p.icon} ${p.id}</h2><div class="card list">${rows.join('')}</div>`;
   });
   $('home-list').innerHTML = h;
 
-  function row(name, ctrl, sub, special, short) {
-    return `<div class="row${special ? ' special' : ''}">
-      <div class="nm"><span class="name">${esc(name)}</span><span class="sub">${esc(sub)}${short ? '<span class="tag">買う</span>' : ''}</span></div>
+  function row(name, ctrl, sub, short) {
+    return `<div class="row">
+      <div class="nm"><span class="name">${esc(name)}</span><span class="sub">${sub}${short ? '<span class="tag">買う</span>' : ''}</span></div>
       ${ctrl}</div>`;
   }
 }
@@ -413,49 +563,89 @@ function renderShop() {
   aisles.forEach(a => {
     const list = open.filter(i => i.aisle === a);
     if (!list.length) return;
-    h += `<h2>${aisleIcon(a)} ${esc(a)}</h2><div class="card list">${list.map(shopRow).join('')}</div>`;
+    h += `<h2>${aIcon(a)} ${esc(a)}</h2><div class="card list">${list.map(shopRow).join('')}</div>`;
   });
   if (done.length) h += `<h2 class="dim">✓ かごに入れた（${done.length}）</h2><div class="card list">${done.map(shopRow).join('')}</div>`;
   $('shop-list').innerHTML = h;
 
   function shopRow(i) {
     const on = S.checked.has(i.id);
-    const why = [];
-    if (bagNeed(i)) why.push('袋の分');
-    if (i.target) why.push(`家に ${fmt(i.have)}${i.unit}`);
+    const u = uses(i);
+    const words = [];
+    if (i.target || u.length) words.push(`家に ${fmtAmt(i.have)}${i.unit}`);
+    if (i.pack) words.push(`${i.pack}${i.unit}入り`);
     return `<button class="row check${on ? ' on' : ''}" data-check="${i.id}" aria-pressed="${on}">
       <span class="box">${on ? '✓' : ''}</span>
-      <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${esc(why.join('・'))}</span></span>
-      <span class="qty">${buyCount(i)}${esc(i.unit)}</span></button>`;
+      <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${rtags(u, false)}${esc(words.join('・'))}</span></span>
+      <span class="qty">${esc(buyLabel(i))}</span></button>`;
   }
 }
 
 function renderEdit() {
+  // 入口：中身の一言を添える
+  const useMeals = [...S.meals.filter(m => m.parts.length).map(m => MEAL_ICON[m.key]), MEAL_ICON.晩].join(' ');
+  $('edit-menu').innerHTML = [
+    ['meals', '🍳', '献立', `${useMeals}・材料と量・何日分`],
+    ['items', '📦', '品目', `${S.items.length}品・冷凍ご飯の数`],
+    ['aisles', '🏪', '売り場', `${S.aisles.length}か所・回る順番`],
+    ['backup', '💾', '控え', 'コピー・戻す'],
+  ].map(([k, e, n, s]) => `<button class="row go-sub" data-sub-go="${k}"><span class="menu-ic">${e}</span>
+    <span class="nm"><span class="name">${n}</span><span class="sub">${esc(s)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('');
+
+  // 献立：ご飯ごとに畳める。開いているかは覚えておく
+  $('edit-meals').innerHTML = S.meals.map(m =>
+    `<details class="meal" data-meal="${m.key}"${openMeals.has(m.key) ? ' open' : ''}>
+      <summary><span>${MEAL_ICON[m.key]} ${m.name}</span><span class="cnt">${m.parts.length ? `材料 ${m.parts.length}` : '空'}</span><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="meal-in">
+        ${m.parts.length ? `<div class="card">${m.parts.map((p, k) =>
+          `<div class="row"><div class="nm"><span class="name">${esc(partName(p))}</span>
+            <span class="sub">${p.per ? esc(`1回に ${fmtAmt(p.per)}${partUnit(p)}`) : '量を決めない（残りを見て自分で減らす）'}</span></div>
+            <button class="btn small" data-part="${m.key}:${k}">直す</button></div>`).join('')}</div>`
+          : '<p class="hint">まだ材料がありません。足すと、おうちに「食べた」ボタンが出ます。</p>'}
+        <div class="card"><div class="row"><div class="nm"><span class="name">何日分を置いておく</span></div>${stepper('mDays:' + m.key, m.days + '日')}</div></div>
+        <button class="btn wide" data-part="${m.key}:-1">＋ 材料を足す</button>
+      </div></details>`).join('') + dinnerHtml();
+
+  // 品目：冷凍のかたまりの先頭に、冷凍ご飯の置いておきたい数
   let h = '';
   PLACES.forEach(p => {
     const list = S.items.filter(i => i.place === p.id);
-    if (!list.length) return;
-    h += `<h3>${p.icon} ${p.id}</h3><div class="card list">` + list.map(i =>
+    if (!list.length && p.id !== '冷凍') return;
+    const rice = p.id === '冷凍' ? `<div class="row"><div class="nm"><span class="name">冷凍ご飯</span><span class="sub">置いておきたい数</span></div>${stepper('tRice', S.riceTarget + '個')}</div>` : '';
+    h += `<h3>${p.icon} ${p.id}</h3><div class="card list">` + rice + list.map(i =>
       `<div class="row"><div class="nm"><span class="name">${esc(i.name)}</span>
-        <span class="sub">${aisleIcon(i.aisle)} ${esc(i.aisle)}・置いておきたい ${i.target}${esc(i.unit)}${i.perBag ? `・1袋に ${fmt(i.perBag)}${esc(i.unit)}` : ''}</span></div>
+        <span class="sub">${esc(`${aIcon(i.aisle)} ${i.aisle}・置いておきたい ${i.target}${i.unit}${i.pack ? `・${i.pack}${i.unit}入り` : ''}`)}${uses(i).map(([e, n, per]) =>
+          `<span class="rtag">${e} ${esc(fmtAmt(per) + i.unit)}</span>`).join('')}</span></div>
         <button class="btn small" data-edit="${i.id}">直す</button></div>`).join('') + '</div>';
   });
   $('edit-items').innerHTML = h;
 
   $('edit-aisles').innerHTML = S.aisles.map((a, k) =>
-    `<li class="aisle"><span>${aisleIcon(a)} ${esc(a)}</span>
+    `<li class="aisle"><button class="aisle-name" data-aisle="${k}">${aIcon(a)} ${esc(a)}</button>
       <span class="mv"><button class="btn small" data-mv="${k}" data-d="-1" aria-label="上へ" ${k === 0 ? 'disabled' : ''}>↑</button>
       <button class="btn small" data-mv="${k}" data-d="1" aria-label="下へ" ${k === S.aisles.length - 1 ? 'disabled' : ''}>↓</button></span></li>`).join('');
-
-  $('edit-freeze').innerHTML =
-    `<div class="row"><div class="nm"><span class="name">置いておきたい袋の数</span></div>${stepper('tBags', S.targetBags + '袋')}</div>
-     <div class="row"><div class="nm"><span class="name">置いておきたい冷凍ご飯</span></div>${stepper('tRice', S.riceTarget + '個')}</div>`;
-
-  const rec = S.items.filter(i => i.perBag);
-  $('edit-recipe').innerHTML = rec.length
-    ? `<ul class="recipe">${rec.map(i => `<li><span>${esc(i.name)}</span><span>${fmt(i.perBag)}${esc(i.unit)}${i.onDay ? '（当日に入れる）' : ''}</span></li>`).join('')}</ul>`
-    : '<p class="hint" style="padding:16px 0">袋に入れる材料がありません</p>';
 }
+
+// 晩ごはん：冷凍の袋。材料は品目の「1袋に入れる量」
+function dinnerHtml() {
+  const list = dinnerParts();
+  return `<details class="meal" data-meal="晩"${openMeals.has('晩') ? ' open' : ''}>
+    <summary><span>🌙 晩ごはん（冷凍の袋）</span><span class="cnt">${list.length ? `材料 ${list.length}` : '空'}</span><span class="chev" aria-hidden="true">›</span></summary>
+    <div class="meal-in">
+      ${list.length ? `<div class="card">${list.map((i, k) =>
+        `<div class="row"><div class="nm"><span class="name">${esc(i.name)}</span>
+          <span class="sub">${esc(`1袋に ${fmtAmt(i.perBag)}${i.unit}${i.onDay ? '（食べる日に入れる）' : ''}`)}</span></div>
+          <button class="btn small" data-part="晩:${k}">直す</button></div>`).join('')}</div>` : '<p class="hint">まだ材料がありません。</p>'}
+      <div class="card"><div class="row"><div class="nm"><span class="name">置いておきたい袋の数</span></div>${stepper('tBags', S.targetBags + '袋')}</div></div>
+      <button class="btn wide" data-part="晩:-1">＋ 材料を足す</button>
+    </div></details>`;
+}
+
+const openMeals = new Set(['朝']);
+document.addEventListener('toggle', e => {
+  const d = e.target.closest && e.target.closest('details[data-meal]'); if (!d) return;
+  d.open ? openMeals.add(d.dataset.meal) : openMeals.delete(d.dataset.meal);
+}, true);
 
 // 変えたら、必ず保存してから全部描き直す
 function renderAll() { save(); renderNotices(); renderHome(); renderShop(); renderEdit(); }
@@ -466,8 +656,29 @@ function showView(v) {
   ['home','shop','edit'].forEach(x => $('view-' + x).hidden = x !== v);
   $('body').scrollTop = 0;
 }
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
-$('notices').addEventListener('click', e => { const n = e.target.closest('[data-go]'); if (n) showView(n.dataset.go); });
+// 直すの中：入口（''）か、その中身の画面を出す
+function openSub(k) {
+  document.querySelectorAll('#view-edit .panel').forEach(s => {
+    const on = s.dataset.sub === k;
+    if (on && s.hidden) { s.hidden = false; s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
+    else if (!on) s.hidden = true;
+  });
+  $('body').scrollTop = 0;
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { showView(t.dataset.view); if (t.dataset.view === 'edit') openSub(''); }));
+$('view-edit').addEventListener('click', e => {
+  const o = e.target.closest('[data-sub-go]'); if (o) openSub(o.dataset.subGo);
+  if (e.target.closest('[data-back]')) openSub('');
+});
+$('notices').addEventListener('click', e => {
+  const x = e.target.closest('[data-hide]');
+  if (x) {
+    const id = x.dataset.hide; hidden.push(id); renderNotices();
+    toast('知らせを消しました', () => { hidden = hidden.filter(h => h !== id); renderNotices(); toast('元に戻しました'); });
+    return;
+  }
+  const n = e.target.closest('[data-go]'); if (n) showView(n.dataset.go);
+});
 
 // ---- 数を変える ----
 document.addEventListener('click', e => {
@@ -478,8 +689,111 @@ document.addEventListener('click', e => {
   else if (k === 'rice') { if (d > 0) S.rice.push(todayStr()); else S.rice.shift(); }
   else if (k === 'tBags') S.targetBags = Math.max(1, S.targetBags + d);
   else if (k === 'tRice') S.riceTarget = Math.max(1, S.riceTarget + d);
-  else { const it = S.items.find(i => 'i' + i.id === k); if (it) it.have = Math.max(0, Math.round((it.have + d) * 100) / 100); }
+  else if (k.startsWith('mDays:')) { const m = meal(k.slice(6)); m.days = Math.max(1, m.days + d); }
+  else { const it = S.items.find(i => 'i' + i.id === k); if (it) it.have = Math.max(0, round2(it.have + d)); }
   renderAll();
+});
+
+// ---- 使いかけ ----
+$('home-list').addEventListener('click', e => {
+  const on = e.target.closest('[data-open]'), off = e.target.closest('[data-opened]');
+  if (on) {
+    const it = S.items.find(i => i.id === +on.dataset.open); if (!it) return;
+    it.have = Math.max(0, round2(it.have - 1)); it.opened = true; renderAll();
+    toast(`「${it.name}」を開けました（未開封 −1）`, () => { it.have = round2(it.have + 1); it.opened = false; renderAll(); toast('元に戻しました'); });
+  } else if (off) {
+    const it = S.items.find(i => i.id === +off.dataset.opened); if (!it) return;
+    it.opened = false; renderAll();
+    toast(`「${it.name}」の使いかけを使い切りました`, () => { it.opened = true; renderAll(); toast('元に戻しました'); });
+  }
+});
+
+// ---- 〇ごはん食べた ----
+$('meal-acts').addEventListener('click', e => { const b = e.target.closest('[data-eat]'); if (b) eat(b.dataset.eat); });
+
+// 晩ごはん：冷凍の袋を1つ使い、食べる日に入れる物（ジャガイモ）を引く
+function eatDinner() {
+  // 袋が無い日（外で食べた・ほかの物を食べた）は、食べたことだけ覚えて、数は減らさない
+  if (!S.bags.length) {
+    const last = S.dinnerLast;
+    S.dinnerLast = nowStr(); renderAll();
+    toast('🌙 冷凍の袋が無いので、数は減らさずに覚えました', () => { S.dinnerLast = last; renderAll(); toast('元に戻しました'); });
+    return true;
+  }
+  const before = {have:S.items.map(i => [i, i.have]), bags:[...S.bags], last:S.dinnerLast};
+  S.bags.sort();
+  S.bags.shift();
+  S.items.forEach(i => { if (i.onDay && i.perBag) i.have = Math.max(0, round2(i.have - i.perBag)); });
+  S.dinnerLast = nowStr();
+  renderAll();
+  toast('🌙 晩ごはんの分を減らしました（袋 −1）', () => {
+    before.have.forEach(([i, v]) => i.have = v); S.bags = before.bags; S.dinnerLast = before.last;
+    renderAll(); toast('元に戻しました');
+  });
+  return true;
+}
+
+// 朝・昼：材料をまとめて1回分減らす（冷凍ご飯は rice から）
+function eat(key) {
+  if (key === '晩') return eatDinner();
+  const m = meal(key);
+  const before = {have:S.items.map(i => [i, i.have]), rice:[...S.rice], last:m.last};
+  S.rice.sort();
+  m.parts.forEach(p => {
+    if (!p.per) return;
+    if (p.ref === 'rice') { for (let k = 0; k < p.per; k++) S.rice.shift(); return; }
+    const it = S.items.find(i => i.id === p.ref); if (!it) return;
+    const v = round2(it.have - p.per);
+    it.have = v < 0.05 ? 0 : v;   // 1/3 を3回引いた端数は 0 にする
+  });
+  m.last = nowStr();
+  renderAll();
+  toast(`${MEAL_ICON[m.key]} ${m.name}の分を減らしました`, () => {
+    before.have.forEach(([i, v]) => i.have = v); S.rice = before.rice; m.last = before.last;
+    renderAll(); toast('元に戻しました');
+  });
+  return true;
+}
+
+// ---- 開いたときの「ごはん食べた？」 ----
+const lastOf = key => key === '晩' ? S.dinnerLast : meal(key).last;
+const doneToday = key => (lastOf(key) || '').startsWith(todayStr()) || (S.skip[todayStr()] || []).includes(key);
+// 朝は 6:30〜9:00、晩は 19:00〜24:00。夜は、まだの朝の分も一緒に聞く
+function askKeys() {
+  const t = mins(), night = t >= 19 * 60, morning = t >= 6 * 60 + 30 && t < 9 * 60;
+  const keys = [];
+  if (meal('朝').parts.length && !doneToday('朝') && (morning || night)) keys.push('朝');
+  if (dinnerParts().length && !doneToday('晩') && night) keys.push('晩');
+  return keys;
+}
+function openAsk() {
+  const keys = askKeys();
+  if (!keys.length) { closeAsk(); return; }
+  const night = mins() >= 19 * 60;
+  $('ask').innerHTML = `<div class="ask-in">
+    <span class="ask-roco">${ROCO}</span>
+    <p class="ask-hi">${night ? 'おつかれさま。ごはん、食べた？' : 'おはよう。朝ごはん、食べた？'}</p>
+    ${keys.map(k => `<div class="ask-card">
+      ${k === '朝' && night ? '<p class="hint">朝の分が、まだ押されていません</p>' : ''}
+      <button class="btn primary big" data-ask-eat="${k}">${MEAL_ICON[k]} ${k}ごはん食べた</button>
+      <button class="btn small" data-ask-skip="${k}">今日は食べない</button></div>`).join('')}
+    <button class="btn later" id="ask-later">あとで</button></div>`;
+  const el = $('ask');
+  clearTimeout(askT);
+  if (el.hidden || !el.classList.contains('in')) { el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+}
+let askT;
+function closeAsk() { const el = $('ask'); if (el.hidden) return; el.classList.remove('in'); askT = setTimeout(() => el.hidden = true, 200); }
+$('ask').addEventListener('click', e => {
+  const a = e.target.closest('[data-ask-eat]'), s = e.target.closest('[data-ask-skip]');
+  if (a) { if (eat(a.dataset.askEat)) openAsk(); }
+  else if (s) {
+    const k = s.dataset.askSkip, d = todayStr();
+    (S.skip[d] = S.skip[d] || []).push(k); save();
+    toast(`今日の${k}ごはんは、減らしませんでした`, () => { S.skip[d] = (S.skip[d] || []).filter(x => x !== k); save(); toast('元に戻しました'); });
+    openAsk();
+  }
+  else if (e.target.closest('#ask-later')) closeAsk();
 });
 
 // ---- 買い物 ----
@@ -497,7 +811,7 @@ $('shop-done').addEventListener('click', () => {
     ${n ? '' : '<p class="hint">まだ何もチェックしていません。</p>'}
     <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="done-ok">足して外す</button></div>`);
   $('done-ok').onclick = () => {
-    S.items.forEach(i => { if (S.checked.has(i.id)) i.have += buyCount(i); });
+    S.items.forEach(i => { if (S.checked.has(i.id)) i.have = round2(i.have + buyAdd(i)); });
     S.checked.clear();
     closeSheet(); renderAll(); toast(`${n}品を「おうち」に足しました`);
   };
@@ -509,31 +823,22 @@ $('act-make').addEventListener('click', () => {
   const draw = () => {
     const use = S.items.filter(i => i.perBag && !i.onDay);
     $('make-n').textContent = n + '袋';
-    $('make-use').innerHTML = use.map(i => `<li><span>${esc(i.name)}</span><span>${fmt(i.perBag * n)}${esc(i.unit)}</span></li>`).join('');
+    $('make-use').innerHTML = use.map(i => `<li><span>${esc(i.name)}</span><span>${esc(fmtAmt(i.perBag * n) + i.unit)}</span></li>`).join('');
   };
   openSheet(`<h2>🧊 袋を作った</h2>
     <div class="row"><div class="nm"><span class="name">作った袋の数</span></div>
       <div class="stepper"><button class="step" id="mk-m" aria-label="減らす">－</button><span class="num" id="make-n"></span><button class="step" id="mk-p" aria-label="増やす">＋</button></div></div>
-    <p class="hint">この分を「おうち」から引きます（ジャガイモは使う日に引きます）</p>
+    <p class="hint">この分を「おうち」から引きます（食べる日に入れる物は、食べた日に引きます）</p>
     <ul class="recipe" id="make-use"></ul>
     <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="make-ok">作った</button></div>`);
   draw();
   $('mk-m').onclick = () => { n = Math.max(1, n - 1); draw(); };
   $('mk-p').onclick = () => { n++; draw(); };
   $('make-ok').onclick = () => {
-    S.items.forEach(i => { if (i.perBag && !i.onDay) i.have = Math.max(0, Math.round((i.have - i.perBag * n) * 100) / 100); });
+    S.items.forEach(i => { if (i.perBag && !i.onDay) i.have = Math.max(0, round2(i.have - i.perBag * n)); });
     for (let k = 0; k < n; k++) S.bags.push(todayStr());
     closeSheet(); renderAll(); toast(`${n}袋を冷凍庫に入れました`);
   };
-});
-$('act-use').addEventListener('click', () => {
-  if (!S.bags.length) { toast('冷凍の袋がありません'); return; }
-  S.bags.sort();
-  const d = S.bags.shift();
-  const pots = S.items.filter(i => i.onDay);
-  pots.forEach(p => p.have = Math.max(0, Math.round((p.have - p.perBag) * 100) / 100));
-  renderAll();
-  toast(`${md(d)}の袋を使いました` + (pots.length ? `。${pots.map(p => p.name).join('・')}を引きました` : ''));
 });
 $('act-rice').addEventListener('click', () => {
   openSheet(`<h2>🍚 ご飯を炊いた</h2><p>何合炊きましたか？（1合＝冷凍ご飯2個）</p>
@@ -546,45 +851,232 @@ $('act-rice').addEventListener('click', () => {
   });
 });
 
-// ---- 直す ----
+// ---- 直す：売り場 ----
+$('aisle-add').addEventListener('click', () => aisleForm(-1));
+// 売り場を足す・名前を変える・消す（k が -1 なら足す）
+function aisleForm(k) {
+  const a = k >= 0 ? S.aisles[k] : '';
+  const used = a ? S.items.filter(i => i.aisle === a).length : 0;
+  const isUnset = a && a === S.unset;
+  openSheet(`<h2>${a ? '売り場を直す' : '売り場を足す'}</h2>
+    <div class="form"><label class="lbl" for="a-name">名前</label><input id="a-name" value="${esc(a)}" placeholder="例：お惣菜"></div>
+    ${a ? `<p class="hint">${used ? `${used}品がこの売り場です。名前を変えると、品目の売り場も一緒に変わります。` : 'この売り場の品目はありません。'}</p>` : `<p class="hint">「${esc(S.unset)}」の上に足します。順番は ↑↓ で変えられます。</p>`}
+    ${isUnset ? '<p class="hint">売り場が決まっていない品目の置き場所なので、消せません。</p>' : ''}
+    <div class="sheet-btns">${a && !isUnset ? '<button class="btn danger" id="a-del">消す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="a-save">${a ? '保存' : '足す'}</button></div>`);
+  $('a-save').onclick = () => {
+    const n = $('a-name').value.trim();
+    if (!n || (n !== a && S.aisles.includes(n))) { $('a-name').focus(); $('a-name').classList.add('err'); return; }
+    if (a) {
+      if (n !== a) {
+        // 名前を変えても、絵文字はそのまま（決まった絵文字がある名前なら、それを使う。例：肉・魚 → 肉 は 🥩）
+        const ic = aIcon(a); delete S.icons[a]; if (!AISLE_ICON[n] && ic !== '🏷️') S.icons[n] = ic;
+        S.aisles[k] = n; S.items.forEach(i => { if (i.aisle === a) i.aisle = n; });
+        if (isUnset) S.unset = n;
+      }
+    } else { const u = S.aisles.indexOf(S.unset); u === S.aisles.length - 1 ? S.aisles.splice(u, 0, n) : S.aisles.push(n); }
+    closeSheet(); renderAll(); toast(a ? `「${n}」に変えました` : `売り場「${n}」を足しました`);
+  };
+  if (a && !isUnset) $('a-del').onclick = () => {
+    // 品目が使っているときは、移す先を選んでから消す
+    const others = S.aisles.filter(x => x !== a);
+    $('sheet').querySelector('.sheet-btns').outerHTML = `<div class="del-box">
+      ${used ? `<label class="lbl" for="a-move">この売り場の ${used}品を、どこに移しますか？</label><select id="a-move">${opt(others, S.unset, aIcon)}</select>` : ''}
+      <p class="confirm">売り場「${esc(a)}」を消しますか？</p>
+      <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn danger" id="a-del-ok">${used ? '移して消す' : '消す'}</button></div></div>`;
+    $('a-del-ok').onclick = () => {
+      const to = used ? $('a-move').value : null;
+      if (to) S.items.forEach(i => { if (i.aisle === a) i.aisle = to; });
+      S.aisles.splice(k, 1); delete S.icons[a]; closeSheet(); renderAll();
+      toast(to ? `${used}品を「${to}」に移して、「${a}」を消しました` : `売り場「${a}」を消しました`);
+    };
+  };
+}
 $('edit-aisles').addEventListener('click', e => {
+  const n = e.target.closest('[data-aisle]'); if (n) { aisleForm(+n.dataset.aisle); return; }
   const b = e.target.closest('[data-mv]'); if (!b) return;
   const k = +b.dataset.mv, j = k + +b.dataset.d;
   [S.aisles[k], S.aisles[j]] = [S.aisles[j], S.aisles[k]];
   renderAll();
 });
+
+// ---- 直す：品目 ----
 $('edit-items').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) itemForm(S.items.find(i => i.id === +b.dataset.edit)); });
 $('item-add').addEventListener('click', () => itemForm(null));
 
 function itemForm(it) {
-  const v = it || {name:'', place:'冷蔵', aisle:S.aisles[0], unit:'個', target:1, perBag:0};
-  const opt = (list, cur) => list.map(x => `<option${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  const v = it || {name:'', place:'冷蔵', aisle:S.unset, unit:'個', target:1, perBag:0, pack:0, trackOpen:false};
   openSheet(`<h2>${it ? '品目を直す' : '品目を足す'}</h2>
     <div class="form">
       <label class="lbl" for="f-name">名前</label><input id="f-name" value="${esc(v.name)}" placeholder="例：えのき">
       <div class="two">
-        <div><label class="lbl" for="f-place">置き場所</label><select id="f-place">${opt(PLACES.map(p => p.id), v.place)}</select></div>
-        <div><label class="lbl" for="f-aisle">売り場</label><select id="f-aisle">${opt(S.aisles, v.aisle)}</select></div>
+        <div><label class="lbl" for="f-place">置き場所</label><select id="f-place">${opt(PLACES.map(p => p.id), v.place, placeIcon)}</select></div>
+        <div><label class="lbl" for="f-aisle">売り場</label><select id="f-aisle">${opt(S.aisles.includes(v.aisle) ? S.aisles : [...S.aisles, v.aisle], v.aisle, aIcon)}</select></div>
       </div>
       <div class="two">
         <div><label class="lbl" for="f-target">置いておきたい数</label><input id="f-target" type="number" inputmode="decimal" min="0" value="${v.target}"></div>
         <div><label class="lbl" for="f-unit">単位</label><input id="f-unit" value="${esc(v.unit)}"></div>
       </div>
-      <label class="lbl" for="f-bag">1袋に入れる量（袋の材料でなければ 0）</label><input id="f-bag" type="number" inputmode="decimal" min="0" step="0.25" value="${v.perBag}">
+      <p class="hint">献立の分は、ここの数とは別に足します。献立だけで使う物は 0 でOK</p>
+      <label class="lbl" for="f-pack">1パック何個入り（ばら売りなら 0）</label><input id="f-pack" type="number" inputmode="numeric" min="0" value="${v.pack || 0}">
+      <p class="hint">入れると、家の数は単位で数えて、買い物リストにはパックで出します（例：卵 10個入り）</p>
+      <label class="checkline"><input type="checkbox" id="f-open"${v.trackOpen ? ' checked' : ''}> 🔓 使いかけを数える（［開けた］と使いかけの札を出す）</label>
     </div>
     <div class="sheet-btns">${it ? '<button class="btn danger" id="f-del">消す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="f-save">${it ? '保存' : '足す'}</button></div>`);
   $('f-save').onclick = () => {
     const name = $('f-name').value.trim();
     if (!name) { $('f-name').focus(); $('f-name').classList.add('err'); return; }
     const data = {name, place:$('f-place').value, aisle:$('f-aisle').value, unit:$('f-unit').value.trim() || '個',
-      target:Math.max(0, +$('f-target').value || 0), perBag:Math.max(0, +$('f-bag').value || 0)};
-    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, ...data});
+      target:Math.max(0, +$('f-target').value || 0), pack:Math.max(0, Math.round(+$('f-pack').value || 0)), trackOpen:$('f-open').checked};
+    if (!data.trackOpen) data.opened = false;
+    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, perBag:0, opened:false, ...data});
     closeSheet(); renderAll(); toast(it ? `「${name}」を直しました` : `「${name}」を足しました`);
   };
   if (it) $('f-del').onclick = () => {
     $('sheet').querySelector('.sheet-btns').innerHTML =
-      `<p class="confirm">「${esc(it.name)}」を消しますか？</p><button class="btn" data-close>やめる</button><button class="btn danger" id="f-del-ok">消す</button>`;
-    $('f-del-ok').onclick = () => { S.items = S.items.filter(i => i !== it); S.checked.delete(it.id); closeSheet(); renderAll(); toast(`「${it.name}」を消しました`); };
+      `<p class="confirm">「${esc(it.name)}」を消しますか？献立からも外れます。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="f-del-ok">消す</button>`;
+    $('f-del-ok').onclick = () => {
+      S.items = S.items.filter(i => i !== it); S.checked.delete(it.id);
+      S.meals.forEach(m => m.parts = m.parts.filter(p => p.ref !== it.id));
+      closeSheet(); renderAll(); toast(`「${it.name}」を消しました`);
+    };
+  };
+}
+
+// ---- 直す：献立 ----
+$('edit-meals').addEventListener('click', e => {
+  const b = e.target.closest('[data-part]'); if (!b) return;
+  const [key, k] = b.dataset.part.split(':'); partForm(key, +k);
+});
+
+// 1回の量のボタン
+const AMOUNTS = [1/4, 1/3, 1/2, 1, 2, 3];
+const amountBtns = (cur, free) => `<div class="amounts" role="group" aria-label="量">${AMOUNTS.map(a =>
+  `<button type="button" class="btn amt${Math.abs(a - cur) < 0.01 ? ' on' : ''}" data-amt="${a}">${fmtPer(a)}</button>`).join('')}
+  ${free ? `<button type="button" class="btn amt wide-amt${cur ? '' : ' on'}" data-amt="0">量を決めない</button>` : ''}</div>
+  <label class="free-amt">ほかの量 <input class="amt-free" inputmode="decimal" placeholder="例：1.5、2/3" value="${cur && !AMOUNTS.some(a => Math.abs(a - cur) < 0.01) ? (cur > 1 ? fmt(cur) : fmtPer(cur)) : ''}"></label>`;
+// 選んだボタンか、ほかの量の欄の数（読めないときは null）
+const pickAmt = box => {
+  const free = box.querySelector('.amt-free'), f = free.value.trim();
+  if (f) { const v = parsePer(f); if (v > 0) return v; free.classList.add('err'); free.focus(); return null; }
+  const b = box.querySelector('.amt.on'); return b ? +b.dataset.amt : null;
+};
+// 量のボタンは、押した1つだけを選ぶ
+document.addEventListener('click', e => {
+  const b = e.target.closest('.amt'); if (!b) return;
+  b.parentElement.querySelectorAll('.amt').forEach(x => x.classList.toggle('on', x === b));
+  const free = b.closest('[id$="-amt"]').querySelector('.amt-free'); free.value = ''; free.classList.remove('err');
+});
+// ほかの量を入れたら、ボタンの選びを外す
+document.addEventListener('input', e => {
+  if (!e.target.classList.contains('amt-free')) return;
+  e.target.classList.remove('err');
+  e.target.closest('[id$="-amt"]').querySelectorAll('.amt').forEach(x => x.classList.remove('on'));
+});
+
+// 材料を足すときに、その場で新しい品目を作る欄（p：朝・昼、d：晩）
+const newItemFields = x => `<div id="${x}-new" class="form" hidden>
+    <label class="lbl" for="${x}-name">新しい品目の名前</label><input id="${x}-name" placeholder="例：バナナ">
+    <div class="two">
+      <div><label class="lbl" for="${x}-place">置き場所</label><select id="${x}-place">${opt(PLACES.map(p => p.id), '冷蔵', placeIcon)}</select></div>
+      <div><label class="lbl" for="${x}-aisle">売り場</label><select id="${x}-aisle">${opt(S.aisles, S.unset, aIcon)}</select></div>
+    </div>
+    <label class="lbl" for="${x}-unit-in">単位</label><input id="${x}-unit-in" value="個">
+  </div>`;
+// 欄の中身で品目を作って足す（名前が空なら null）
+function makeNewItem(x) {
+  const name = $(x + '-name').value.trim();
+  if (!name) { $(x + '-name').focus(); $(x + '-name').classList.add('err'); return null; }
+  const it = {id:nextId++, name, place:$(x + '-place').value, aisle:$(x + '-aisle').value, unit:$(x + '-unit-in').value.trim() || '個',
+    have:0, target:0, perBag:0, pack:0, trackOpen:false, opened:false};
+  S.items.push(it);
+  return it;
+}
+
+// 献立の材料を足す・直す（k が -1 なら足す）
+function partForm(key, k) {
+  if (key === '晩') return dinnerForm(k);
+  const m = meal(key);
+  const p = k >= 0 ? m.parts[k] : {ref:null, per:1};
+  const used = m.parts.filter((x, j) => j !== k).map(x => x.ref);
+  const choices = [...S.items.filter(i => !used.includes(i.id)).map(i => [i.id, `${aIcon(i.aisle)} ${i.name}`]), ...(used.includes('rice') ? [] : [['rice', '🍚 冷凍ご飯']])];
+  openSheet(`<h2>${MEAL_ICON[key]} ${m.name}：${k >= 0 ? '材料を直す' : '材料を足す'}</h2>
+    <div class="form">
+      <label class="lbl" for="p-ref">品目</label>
+      <select id="p-ref">
+        ${k < 0 ? '<option value="">選んでください</option>' : ''}
+        ${choices.map(([id, n]) => `<option value="${id}"${id === p.ref ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+        <option value="new">➕ 新しい品目を作る</option>
+      </select>
+      ${newItemFields('p')}
+      <p class="lbl">1回の量（<span id="p-unit-show"></span>）</p>
+      <div id="p-amt">${amountBtns(k >= 0 ? p.per : 1, true)}</div>
+      <p class="hint">「量を決めない」は、残りを見て自分で［－］を押す物（わかめ・味噌など）</p>
+    </div>
+    <div class="sheet-btns">${k >= 0 ? '<button class="btn danger" id="p-del">外す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="p-save">${k >= 0 ? '保存' : '足す'}</button></div>`);
+  const sync = () => {
+    const v = $('p-ref').value;
+    $('p-new').hidden = v !== 'new';
+    $('p-ref').classList.remove('err');
+    $('p-unit-show').textContent = v === 'new' ? $('p-unit-in').value : v === 'rice' ? '個' : v ? (S.items.find(i => i.id === +v) || {}).unit || '' : '';
+  };
+  $('p-ref').onchange = sync; $('p-unit-in').oninput = sync; sync();
+  $('p-save').onclick = () => {
+    let ref = $('p-ref').value;
+    if (!ref) { $('p-ref').classList.add('err'); $('p-ref').focus(); return; }
+    const per = pickAmt($('p-amt'));
+    if (per === null) return;
+    if (ref === 'new') { const it = makeNewItem('p'); if (!it) return; ref = it.id; }
+    else if (ref !== 'rice') ref = +ref;
+    if (k >= 0) m.parts[k] = {ref, per}; else m.parts.push({ref, per});
+    closeSheet(); renderAll(); toast(`「${partName({ref})}」を${m.name}に${k >= 0 ? '保存' : '足'}しました`);
+  };
+  if (k >= 0) $('p-del').onclick = () => {
+    $('sheet').querySelector('.sheet-btns').innerHTML =
+      `<p class="confirm">「${esc(partName(p))}」を${m.name}から外しますか？品目は残ります。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="p-del-ok">外す</button>`;
+    $('p-del-ok').onclick = () => { m.parts.splice(k, 1); closeSheet(); renderAll(); toast(`「${partName(p)}」を${m.name}から外しました`); };
+  };
+}
+
+// 晩ごはん（冷凍の袋）の材料を足す・直す。品目の「1袋に入れる量」を変える
+function dinnerForm(k) {
+  const it = k >= 0 ? dinnerParts()[k] : null;
+  const choices = it ? [it] : S.items.filter(i => !i.perBag);
+  openSheet(`<h2>🌙 晩ごはん：${it ? '材料を直す' : '材料を足す'}</h2>
+    <div class="form">
+      <label class="lbl" for="d-ref">品目</label>
+      <select id="d-ref"${it ? ' disabled' : ''}>
+        ${it ? '' : '<option value="">選んでください</option>'}
+        ${choices.map(i => `<option value="${i.id}"${it === i ? ' selected' : ''}>${aIcon(i.aisle)} ${esc(i.name)}</option>`).join('')}
+        ${it ? '' : '<option value="new">➕ 新しい品目を作る</option>'}
+      </select>
+      ${it ? '' : newItemFields('d')}
+      <p class="lbl">1袋に入れる量（<span id="d-unit">${it ? esc(it.unit) : ''}</span>）</p>
+      <div id="d-amt">${amountBtns(it ? it.perBag : 1/4, false)}</div>
+      <label class="checkline"><input type="checkbox" id="d-day"${it && it.onDay ? ' checked' : ''}> 食べる日に入れる（袋には入れない。ジャガイモなど）</label>
+    </div>
+    <div class="sheet-btns">${it ? '<button class="btn danger" id="d-del">外す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="d-save">${it ? '保存' : '足す'}</button></div>`);
+  const sync = () => {
+    const v = $('d-ref').value, x = S.items.find(i => i.id === +v);
+    if (!it) $('d-new').hidden = v !== 'new';
+    $('d-unit').textContent = v === 'new' ? $('d-unit-in').value : x ? x.unit : '';
+    $('d-ref').classList.remove('err');
+  };
+  $('d-ref').onchange = sync;
+  if (!it) $('d-unit-in').oninput = sync;
+  $('d-save').onclick = () => {
+    const v = $('d-ref').value;
+    if (!it && !v) { $('d-ref').classList.add('err'); $('d-ref').focus(); return; }
+    const per = pickAmt($('d-amt'));
+    if (!per) return;
+    let x = it || S.items.find(i => i.id === +v);
+    if (!it && v === 'new') { x = makeNewItem('d'); if (!x) return; }
+    x.perBag = per; if ($('d-day').checked) x.onDay = true; else delete x.onDay;
+    closeSheet(); renderAll(); toast(`「${x.name}」を晩ごはんに${it ? '保存' : '足'}しました`);
+  };
+  if (it) $('d-del').onclick = () => {
+    $('sheet').querySelector('.sheet-btns').innerHTML =
+      `<p class="confirm">「${esc(it.name)}」を晩ごはんから外しますか？品目は残ります。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="d-del-ok">外す</button>`;
+    $('d-del-ok').onclick = () => { it.perBag = 0; delete it.onDay; closeSheet(); renderAll(); toast(`「${it.name}」を晩ごはんから外しました`); };
   };
 }
 
@@ -603,7 +1095,6 @@ $('backup-restore').addEventListener('click', () => {
     <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="rs-ok">戻す</button></div>`);
   $('rs-ok').onclick = () => {
     S = fromData(d);
-    if (Array.isArray(d.checked)) S.checked = new Set(d.checked.map(k => S.items[k] && S.items[k].id).filter(Boolean));
     $('backup-text').value = '';
     closeSheet(); renderAll(); toast('控えから戻しました');
   };
@@ -620,20 +1111,33 @@ function closeSheet() {
 }
 $('overlay').addEventListener('click', closeSheet);
 $('sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
-let tt;
-function toast(t) {
-  $('toast-text').textContent = t; const el = $('toast');
+// 知らせ。元に戻せるものは5秒「元に戻す」を出す
+let tt, undoFn = null;
+function toast(t, undo) {
+  undoFn = undo || null;
+  $('toast-text').textContent = t; $('toast-undo').hidden = !undo;
+  const el = $('toast');
   el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
-  clearTimeout(tt); tt = setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.hidden = true, 200); }, 2600);
+  clearTimeout(tt); tt = setTimeout(hideToast, undo ? 5000 : 2600);
 }
+function hideToast() { const el = $('toast'); el.classList.remove('in'); setTimeout(() => el.hidden = true, 200); }
+$('toast-undo').addEventListener('click', () => { const f = undoFn; undoFn = null; clearTimeout(tt); if (f) f(); else hideToast(); });
 
 // ---- はじめ ----
 $('ver').textContent = `ロコのおうち帳 v${VERSION}`;
 const first = load();
 renderAll();
 if (first) { showView('home'); toast('まず「おうち」で、今ある数を入れてね'); }
-// 日付が変わったら知らせを描き直す（開いたままのとき）
-document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
+openAsk();
+// 戻ってきたら描き直す（日付が変わっているかも）。5分以上あけたら、開き直したのと同じに扱う
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  const reopen = Date.now() - hiddenAt >= 5 * 60 * 1000;
+  if (reopen) hidden = [];
+  renderAll();
+  if (reopen) openAsk();
+});
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 </script>

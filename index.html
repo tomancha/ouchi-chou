@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ロコのおうち帳</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#a8561f" id="theme-color">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- 時計の欄まで上の帯の色を伸ばす（文字は白） -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="おうち帳">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,6 +20,7 @@
   --primary:#197a4b; --primary-hover:#115a36; --primary-soft:#e6f5ec; --primary-line:#9bd4b5;
   --page:#f2f2f2; --surface:#ffffff; --ink:#1a1a1a; --ink-2:#4d4d4d; --muted:#767676;
   --line:#e6e6e6; --line-strong:#949494; --bad:#ce0000; --bad-soft:#fdeeee; --warn:#c74700; --warn-soft:#ffeee2;
+  --screen-shop:#a8561f; --screen-shop-soft:#fbf1e8; --screen-home:#2b7f8f; --screen-home-soft:#e8f4f6; --screen-edit:#5f6670; --screen-edit-soft:#f1f2f4;
   --focus-ring:#ffd43d; --focus-ink:#000000;
   --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px;
@@ -33,12 +35,18 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
   -webkit-text-size-adjust:100%; overscroll-behavior:none; }
 
 /* 高さで決めず、画面の上下の端に貼りつける（ホーム画面から開くと、iPhone が時計の欄の分まで高さに入れてずれるため） */
-.app { position:fixed; top:0; bottom:0; left:0; right:0; max-width:560px; margin:0 auto; background:var(--page); overflow:hidden;
-  display:flex; flex-direction:column; }
-.top { display:flex; align-items:center; gap:var(--s2); background:var(--surface); border-bottom:1px solid var(--line);
+/* 画面ごとの目印の色：上の帯と、うすい背景だけ（ボタン・タブの選択は緑のまま） */
+.app { --band:var(--screen-shop); --bg:var(--screen-shop-soft);
+  position:fixed; top:0; bottom:0; left:0; right:0; max-width:560px; margin:0 auto; background:var(--bg); overflow:hidden;
+  display:flex; flex-direction:column; transition:background var(--d-move) var(--e-std); }
+.app[data-view="home"] { --band:var(--screen-home); --bg:var(--screen-home-soft); }
+.app[data-view="edit"] { --band:var(--screen-edit); --bg:var(--screen-edit-soft); }
+.top { display:flex; align-items:center; gap:var(--s2); background:var(--band); color:#fff; transition:background var(--d-move) var(--e-std);
   padding:calc(var(--s2) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) var(--s2) max(16px, env(safe-area-inset-left, 0px)); }
 .top h1 { margin:0; font-size:20px; line-height:1.5; font-weight:700; }
+.app-name { margin-left:auto; font-size:14px; line-height:1.3; opacity:0.9; }
 .face { width:28px; height:28px; display:inline-flex; }
+.top .face { background:#fff; border-radius:var(--r-m); padding:2px; }
 .face svg, .toast svg { width:100%; height:100%; image-rendering:pixelated; }
 
 .notices { display:flex; flex-direction:column; gap:var(--s1); margin-bottom:var(--s2); }
@@ -58,7 +66,6 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 .view { display:flex; flex-direction:column; gap:var(--s2); }
 .stack-0 { display:flex; flex-direction:column; gap:var(--s2); }
 h2 { margin:var(--s3) 0 0; font-size:16px; line-height:1.5; font-weight:700; color:var(--ink-2); }
-h2.dim { color:var(--muted); }
 h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; color:var(--ink-2); }
 .hint { margin:0; color:var(--ink-2); font-size:14px; line-height:1.5; }
 .ver { margin:var(--s4) 0 0; color:var(--muted); font-size:14px; text-align:center; }
@@ -89,9 +96,31 @@ h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; col
 .free-amt { display:flex; align-items:center; gap:var(--s2); margin-top:var(--s2); font-size:14px; color:var(--ink-2); }
 .free-amt input { width:120px; min-height:36px; padding:var(--s1) var(--s2); font-size:16px; }
 
-/* 使いかけ */
-.open-btn, .open-tag { border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-2); font:14px/1.5 var(--sans); cursor:pointer; }
-.open-tag { background:var(--warn-soft); border-color:transparent; color:var(--ink); }
+/* 直す：設定画面ふう（灰色の背景に、枠なしの白い角丸の一覧） */
+#view-edit .card, #view-edit .aisles, #view-edit details.meal { border:0; }
+
+/* おうち：置き場所ごとの3列のタイル */
+.jump { position:sticky; top:calc(var(--s2) * -1); z-index:2; display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s1);
+  margin:calc(var(--s2) * -1) calc(var(--s3) * -1) 0; padding:var(--s2) var(--s3); background:var(--bg); }
+.jump .btn { padding:var(--s1) 0; font-size:14px; white-space:nowrap; }
+.place-h { margin:var(--s3) 0 0; color:var(--ink); font-size:20px; }
+.tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--s1); }
+.tile { position:relative; display:flex; flex-direction:column; gap:2px; padding:var(--s1) var(--s1) var(--s1) var(--s2); background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r-m); min-width:0; }
+/* 名前は1行。はみ出す所は端をうすくぼかす */
+.t-name { display:block; overflow:hidden; white-space:nowrap; padding:0; margin-right:18px; border:0; background:none; min-height:24px;
+  font:700 14px/24px var(--sans); color:var(--ink); text-align:left; cursor:pointer;
+  -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent calc(100% - 4px)); mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent calc(100% - 4px)); }
+span.t-name { cursor:default; }
+.t-buy { position:absolute; top:6px; right:var(--s1); font-size:14px; line-height:1; }
+.t-num { font-size:20px; line-height:1.2; font-weight:700; font-variant-numeric:tabular-nums; }
+.t-num small { margin-left:2px; font-size:14px; font-weight:400; color:var(--ink-2); }
+.t-open, .t-sp { align-self:flex-start; padding:0 var(--s1); border-radius:var(--r-s); font:14px/1.4 var(--sans); white-space:nowrap; }
+.t-open { border:0; background:var(--warn-soft); color:var(--ink); cursor:pointer; }
+.t-sp { background:var(--page); color:var(--ink-2); }
+.t-step { display:grid; grid-template-columns:1fr 1fr; gap:var(--s1); margin-top:auto; }
+.t-step .step { width:100%; height:36px; font-size:18px; }
+.sheet .card { background:var(--page); border:0; margin-bottom:var(--s2); }
 
 /* 開いたときの「ごはん食べた？」。画面いっぱいに出して、あとでで閉じられる */
 .ask { position:absolute; inset:0; z-index:4; background:var(--page); overflow-y:auto; display:flex;
@@ -115,7 +144,6 @@ h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; col
 .nm { flex:1; min-width:0; display:flex; flex-direction:column; }
 .name { font-weight:700; line-height:1.4; overflow-wrap:anywhere; }
 .sub { color:var(--muted); font-size:14px; line-height:1.3; display:flex; gap:var(--s1); align-items:center; flex-wrap:wrap; }
-.tag { border:1px solid var(--line-strong); color:var(--ink-2); border-radius:var(--r-s); padding:0 var(--s1); font-size:14px; line-height:1.3; }
 .rtag { background:var(--page); color:var(--ink-2); border-radius:var(--r-s); padding:0 var(--s1); font-size:14px; line-height:1.5; white-space:nowrap; }
 
 /* 献立：ご飯ごとに畳める */
@@ -148,13 +176,39 @@ details.meal[open] .chev { transform:rotate(90deg); }
 .btn:disabled { opacity:0.35; cursor:default; }
 .btn.wide { width:100%; margin-top:var(--s2); }
 
-.row.check { background:none; border-left:0; border-right:0; border-bottom:0; font:inherit; color:inherit; text-align:left; cursor:pointer; touch-action:manipulation; }
-.box { width:28px; height:28px; flex-shrink:0; border:2px solid var(--line-strong); border-radius:var(--r-s);
-  display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; transition:background var(--d-press) var(--e-std); }
-.check.on .box { background:var(--primary); border-color:var(--primary); }
-.check.on .name { text-decoration:line-through; color:var(--muted); }
+/* 買い物：お店で使うチェックリスト */
+.pin-box { background:var(--surface); border:2px solid var(--ink); border-radius:var(--r-l); padding:0 var(--s3) var(--s1); }
+.pin-h { display:flex; align-items:center; justify-content:space-between; margin:0; padding:var(--s2) 0; font-size:20px; color:var(--ink); border-bottom:1px solid var(--line); }
+.pin-n { font-size:16px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.pin-box .srow:first-of-type { border-top:0; }
+.pin-hint { padding:var(--s2) var(--s3); background:var(--surface); border:1px dashed var(--line-strong); border-radius:var(--r-m); }
+.band { margin:var(--s3) calc(var(--s3) * -1) 0; padding:var(--s1) var(--s3); background:var(--line); color:var(--ink); font-size:16px; }
+.band.dim { color:var(--ink-2); }
+.slist { background:var(--surface); margin:0 calc(var(--s3) * -1); padding:0 var(--s3); }
+.srow { display:flex; align-items:center; gap:var(--s1); border-top:1px solid var(--line); }
+.slist .srow:first-child { border-top:0; }
+.s-check { flex:1; min-width:0; display:flex; align-items:center; gap:var(--s3); min-height:60px; padding:var(--s2) 0; border:0; background:none;
+  font:inherit; color:inherit; text-align:left; cursor:pointer; touch-action:manipulation; }
+.circle { width:32px; height:32px; flex-shrink:0; border:2px solid var(--line-strong); border-radius:var(--r-full); display:inline-flex;
+  align-items:center; justify-content:center; color:#fff; font-weight:700; transition:background var(--d-press) var(--e-std), transform var(--d-press) var(--e-std); }
+.s-check:active .circle { transform:scale(0.9); }
+.srow.on .circle { background:var(--primary); border-color:var(--primary); }
+.srow.on .name { text-decoration:line-through; color:var(--muted); }
+.srow .name { font-size:18px; }
+.pin { width:44px; height:44px; flex-shrink:0; border:0; border-radius:var(--r-m); background:none; font-size:20px; cursor:pointer; touch-action:manipulation;
+  filter:grayscale(1); opacity:0.35; transition:opacity var(--d-press) var(--e-std), transform var(--d-press) var(--e-std); }
+.pin.on { filter:none; opacity:1; }
+.pin:active { transform:scale(0.9); }
 .qty { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.check.on .qty { color:var(--muted); }
+.row.off .name { color:var(--muted); text-decoration:line-through; }
+/* 1つでもチェックすると、タブのすぐ上に出たままになる帯 */
+.shop-bar { display:flex; align-items:center; gap:var(--s2); min-height:52px; border:0; background:var(--primary); color:#fff;
+  padding:0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  font:700 18px/1 var(--sans); cursor:pointer; touch-action:manipulation; animation:up var(--d-enter) var(--e-enter); }
+.shop-bar .bar-n { margin-left:auto; font-size:16px; }
+.shop-bar:active { background:var(--primary-hover); }
+.got { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.got h2 { margin:var(--s2) 0 0; }
 
 .empty { display:flex; flex-direction:column; align-items:center; padding:var(--s5) 0; color:var(--ink-2); }
 .big-roco { width:64px; height:64px; display:block; }
@@ -187,13 +241,13 @@ textarea { resize:vertical; }
 
 .tabs { display:grid; grid-template-columns:repeat(3, 1fr); background:var(--surface); border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom, 0px); }
-.tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:var(--s1); padding:var(--s2) 0; border:0; background:none;
+.tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:var(--s1); padding:var(--s1) 0; border:0; background:none;
   color:var(--ink-2); font:700 14px/1 var(--sans); cursor:pointer; touch-action:manipulation; }
 .tab .ti { font-size:22px; line-height:1; filter:grayscale(1); opacity:0.7; transition:filter var(--d-press) var(--e-std); }
 .tab[aria-selected="true"] { color:var(--primary); }
 .tab[aria-selected="true"] .ti { filter:none; opacity:1; }
 .tab[aria-selected="true"]::before { content:""; position:absolute; top:0; left:25%; right:25%; height:3px; border-radius:0 0 var(--r-s) var(--r-s); background:var(--primary); }
-.badge { position:absolute; top:4px; left:calc(50% + 8px); min-width:20px; height:20px; padding:0 6px; border-radius:var(--r-full);
+.badge { position:absolute; top:2px; left:calc(50% + 8px); min-width:20px; height:20px; padding:0 6px; border-radius:var(--r-full);
   background:var(--ink); color:#fff; font:700 14px/20px var(--sans); }
 .badge[hidden] { display:none; }
 
@@ -210,10 +264,12 @@ textarea { resize:vertical; }
 .confirm { width:100%; margin:0; font-weight:700; color:var(--bad); }
 .chips { display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2); }
 
-.toast { position:absolute; left:var(--s3); right:var(--s3); bottom:calc(84px + env(safe-area-inset-bottom, 0px)); z-index:7;
+/* 知らせはタブ（48px）のすぐ上。買い物おわりの帯が出ているときは、その上 */
+.toast { position:absolute; left:var(--s3); right:var(--s3); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); z-index:7;
   display:flex; align-items:center; gap:var(--s2);
   padding:var(--s2) var(--s3); border-radius:var(--r-l); background:var(--ink); color:#fff; line-height:1.5;
   opacity:0; transform:translateY(8px); transition:opacity var(--d-exit) var(--e-exit), transform var(--d-exit) var(--e-exit); }
+.app.has-bar .toast { bottom:calc(128px + env(safe-area-inset-bottom, 0px)); }
 .toast.in { opacity:1; transform:none; transition:opacity var(--d-enter) var(--e-enter), transform var(--d-enter) var(--e-enter); }
 .toast > span:first-child { width:28px; height:28px; flex-shrink:0; }
 .toast.in > span:first-child { animation:hop var(--d-move) var(--e-std); }
@@ -223,6 +279,7 @@ textarea { resize:vertical; }
 .toast-btn:active { transform:scale(0.97); }
 
 @keyframes enter { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+@keyframes up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @keyframes hop { 0%,100% { transform:none; } 50% { transform:translateY(-6px); } }
 
 :focus { outline:none; }
@@ -234,16 +291,18 @@ textarea { resize:vertical; }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app" data-view="shop">
   <header class="top">
     <span class="face" data-roco="face"></span>
-    <h1>ロコのおうち帳</h1>
+    <h1 id="view-title">🛒 買い物</h1>
+    <span class="app-name">ロコのおうち帳</span>
   </header>
 
   <main class="body" id="body">
     <div class="notices" id="notices"></div>
     <!-- おうち -->
     <section class="view" id="view-home" hidden>
+      <nav class="jump" id="home-jump"></nav>
       <div id="meal-acts"></div>
       <div class="actions">
         <button class="btn" id="act-make">🧊 袋を作った</button>
@@ -255,7 +314,6 @@ textarea { resize:vertical; }
     <!-- 買い物 -->
     <section class="view" id="view-shop">
       <div id="shop-list"></div>
-      <button class="btn primary wide" id="shop-done">買い物おわり</button>
     </section>
 
     <!-- 直す -->
@@ -306,6 +364,8 @@ textarea { resize:vertical; }
     </section>
   </main>
 
+  <button class="shop-bar" id="shop-bar" hidden></button>
+
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-view="shop" aria-selected="true"><span class="ti">🛒</span>買い物<span class="badge" id="shop-badge"></span></button>
     <button class="tab" role="tab" data-view="home" aria-selected="false"><span class="ti">🏠</span>おうち</button>
@@ -319,7 +379,7 @@ textarea { resize:vertical; }
 </div>
 
 <script>
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 // ロコの顔のドット絵（メモ箱のアイコンから、右下の印を除いたもの）
 const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
@@ -355,6 +415,8 @@ const AISLE_ICON = {'野菜・果物':'🥬','肉':'🥩','魚':'🐟','肉・�
 const MEALS = [['朝', '朝ごはん'], ['昼', '昼ごはん']];
 const MEAL_ICON = {朝:'🍳', 昼:'🥪', 晩:'🌙'};
 const UNSET = '未設定';
+// 画面ごとの名前と目印の色（iPhone の時計の欄の色もこれに合わせる）
+const VIEWS = {shop:['🛒 買い物', '#a8561f'], home:['🏠 おうち', '#2b7f8f'], edit:['✏️ 直す', '#5f6670']};
 
 // ---- 最初に入れておくデータ（数はみんな 0 から。献立は入れない） ----
 function firstData() {
@@ -366,6 +428,7 @@ function firstData() {
     bags: [],
     rice: [],
     checked: [],
+    pinned: [],
     items: [
       it('鶏もも肉', '冷蔵', '肉', '枚', 0, 0.5),
       it('玉ねぎ', '常温', '野菜・果物', '個', 0, 0.25),
@@ -387,7 +450,8 @@ function firstData() {
 }
 
 // ---- 保存（この iPhone の中だけ） ----
-// 品目の id は読むたびに振り直す。チェックと献立の材料は「何番目の品目か」で保存する
+// 品目の id は読むたびに振り直す。チェック・今回買う分・献立の材料は「何番目の品目か」で保存する
+// 品目の last は前回買った数。古いデータの pack（1パック何個入り）は読み飛ばす
 const KEY = 'ouchi-chou';
 let S, nextId = 1;
 let hidden = [];   // ✕ で消した知らせ（保存しない。開き直すとまた出る）
@@ -397,8 +461,9 @@ function fromData(d) {
   const aisles = Array.isArray(d.aisles) && d.aisles.length ? [...d.aisles] : base.aisles;
   const unset = d.unset && aisles.includes(d.unset) ? d.unset : UNSET;
   if (!aisles.includes(unset)) aisles.push(unset);   // 古いデータには「未設定」が無い
-  const items = (Array.isArray(d.items) ? d.items : []).map(r => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0,
-    perBag:+r.perBag || 0, pack:Math.max(0, Math.round(+r.pack || 0)), trackOpen:!!r.trackOpen, opened:!!r.opened}));
+  const items = (Array.isArray(d.items) ? d.items : []).map(({pack, ...r}) => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0,
+    perBag:+r.perBag || 0, last:Math.max(0, Math.round(+r.last || 0)), trackOpen:!!r.trackOpen, opened:!!r.opened}));
+  const byIndex = list => new Set((Array.isArray(list) ? list : []).map(k => ids[k]).filter(Boolean));
   const ids = items.map(i => i.id);
   const meals = MEALS.map(([key, name]) => {
     const m = (Array.isArray(d.meals) ? d.meals : []).find(x => x && x.key === key) || {};
@@ -414,7 +479,8 @@ function fromData(d) {
     riceTarget: Math.max(1, +d.riceTarget || base.riceTarget),
     bags: Array.isArray(d.bags) ? d.bags : [],
     rice: Array.isArray(d.rice) ? d.rice : [],
-    checked: new Set((Array.isArray(d.checked) ? d.checked : []).map(k => ids[k]).filter(Boolean)),
+    checked: byIndex(d.checked),
+    pinned: byIndex(d.pinned),
     items, meals,
     dinnerLast: d.dinnerLast || null,
     skip,
@@ -422,8 +488,9 @@ function fromData(d) {
 }
 function toData() {
   const idx = id => S.items.findIndex(i => i.id === id);
-  return {v:2, aisles:S.aisles, unset:S.unset, icons:S.icons, targetBags:S.targetBags, riceTarget:S.riceTarget, bags:S.bags, rice:S.rice,
-    checked:S.items.filter(i => S.checked.has(i.id)).map(i => S.items.indexOf(i)),
+  const byIndex = set => S.items.filter(i => set.has(i.id)).map(i => S.items.indexOf(i));
+  return {v:3, aisles:S.aisles, unset:S.unset, icons:S.icons, targetBags:S.targetBags, riceTarget:S.riceTarget, bags:S.bags, rice:S.rice,
+    checked:byIndex(S.checked), pinned:byIndex(S.pinned),
     items:S.items.map(({id, ...r}) => r),
     meals:S.meals.map(m => ({key:m.key, days:m.days, last:m.last, parts:m.parts.map(p => ({ref:p.ref === 'rice' ? 'rice' : idx(p.ref), per:p.per}))})),
     dinnerLast:S.dinnerLast, skip:S.skip};
@@ -467,11 +534,9 @@ const mealNeed = it => S.meals.reduce((a, m) => a + mealPer(it, m) * m.days, 0);
 // 何のために要るかの印：[絵文字, 置いておく量, 1回の量]
 const uses = it => [...S.meals.filter(m => mealPer(it, m)).map(m => [MEAL_ICON[m.key], mealPer(it, m) * m.days, mealPer(it, m)]),
   ...(bagNeed(it) ? [[MEAL_ICON.晩, bagNeed(it), it.perBag]] : [])];
-// 要る数（品目の単位で）。パック売りは、買う数をパックで出す
+// 足りない数（品目の単位で）。買い物リストには、足りない物を出す（買う数は出さない）
 const needCount = it => { const x = it.target + bagNeed(it) + mealNeed(it) - it.have; return x > 1e-9 ? x : 0; };
-const buyCount = it => { const x = needCount(it); return x ? (it.pack ? Math.ceil(x / it.pack - 1e-9) : Math.ceil(x - 1e-9)) : 0; };
-const buyLabel = it => it.pack ? `${buyCount(it)}パック` : `${buyCount(it)}${it.unit}`;
-const buyAdd = it => it.pack ? buyCount(it) * it.pack : buyCount(it);
+const toBuy = it => needCount(it) > 0;
 // 量を決めない品目（献立にも袋にも量が無い物）は、未開封を数えて「使いかけ」の札を付けられる
 const looseItem = it => it.trackOpen && !it.perBag && !S.meals.some(m => mealPer(it, m));
 const dinnerParts = () => S.items.filter(i => i.perBag);
@@ -484,7 +549,6 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const aIcon = a => S.icons[a] || AISLE_ICON[a] || '🏷️';
 const placeIcon = x => (PLACES.find(p => p.id === x) || {}).icon || '';
 const opt = (list, cur, icon = () => '') => list.map(x => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${icon(x)} ${esc(x)}</option>`).join('');
-const rtags = (list, withNum, unit) => list.map(([e, n]) => `<span class="rtag">${e}${withNum ? ' ' + esc(fmtAmt(n) + unit) : ''}</span>`).join('');
 
 function renderNotices() {
   const out = [];
@@ -513,72 +577,79 @@ function renderHome() {
   const eats = [...S.meals.filter(m => m.parts.length), ...(dinnerParts().length ? [{key:'晩', name:'晩ごはん'}] : [])];
   $('meal-acts').innerHTML = eats.length ? `<div class="actions">${eats.map(m =>
     `<button class="btn" data-eat="${m.key}">${MEAL_ICON[m.key]} ${m.name}食べた</button>`).join('')}</div>` : '';
+  // 置き場所ごとの3列のタイル。名前を押すと小窓
   let h = '';
-  PLACES.forEach(p => {
-    const rows = [];
+  PLACES.forEach((p, pk) => {
+    const tiles = [];
     if (p.id === '冷凍') {
-      rows.push(row('冷凍の袋', stepper('bags', S.bags.length), esc(`置いておきたい ${S.targetBags}袋`)));
-      rows.push(row('冷凍ご飯', stepper('rice', S.rice.length), esc(`置いておきたい ${S.riceTarget}個`)));
+      tiles.push(tile('<span class="t-name">冷凍の袋</span>', S.bags.length, '袋', '', 'bags'));
+      tiles.push(tile('<span class="t-name">冷凍ご飯</span>', S.rice.length, '個', '', 'rice'));
     }
     S.items.filter(i => i.place === p.id).forEach(i => {
-      // 量を決めない物：数は未開封だけ。使いかけは札で見せる
+      // 量を決めない物：数は未開封だけ。使いかけは札で見せ、押すと使い切った
       const loose = looseItem(i);
-      const words = [];
-      if (loose) words.push('未開封を数える');
-      if (i.target) words.push(`置いておきたい ${i.target}${i.unit}`);
-      const open = !loose ? '' : i.opened
-        ? `<button class="rtag open-tag" data-opened="${i.id}" aria-label="使いかけを使い切った">🔓 使いかけ ✕</button>`
-        : i.have >= 1 ? `<button class="rtag open-btn" data-open="${i.id}">開けた</button>` : '';
-      const sub = esc(words.join('・')) + rtags(uses(i), true, i.unit) + open;
-      rows.push(row(i.name, stepper('i' + i.id, fmtAmt(i.have)), sub || '数えるだけ', buyCount(i) > 0));
+      const tag = !loose ? '' : i.opened ? `<button class="t-open" data-opened="${i.id}" aria-label="使いかけを使い切った">🔓 使いかけ</button>` : '<span class="t-sp">未開封</span>';
+      tiles.push(tile(`<button class="t-name" data-info="${i.id}">${esc(i.name)}</button>${toBuy(i) ? '<span class="t-buy" aria-label="買う物">🛒</span>' : ''}`,
+        fmtAmt(i.have), i.unit, tag, 'i' + i.id));
     });
-    if (!rows.length) return;
-    h += `<h2>${p.icon} ${p.id}</h2><div class="card list">${rows.join('')}</div>`;
+    if (!tiles.length) return;
+    h += `<h2 class="place-h" id="place-${pk}">${p.icon} ${p.id}</h2><div class="tiles">${tiles.join('')}</div>`;
   });
   $('home-list').innerHTML = h;
+  $('home-jump').innerHTML = PLACES.map((p, pk) => `<button class="btn small" data-jump="${pk}">${p.icon} ${p.id}</button>`).join('');
 
-  function row(name, ctrl, sub, short) {
-    return `<div class="row">
-      <div class="nm"><span class="name">${esc(name)}</span><span class="sub">${sub}${short ? '<span class="tag">買う</span>' : ''}</span></div>
-      ${ctrl}</div>`;
+  function tile(name, num, unit, tag, key) {
+    return `<div class="tile">${name}<div class="t-num">${esc(num)}<small>${esc(unit)}</small></div>${tag}
+      <div class="t-step"><button class="step" data-step="${key}" data-d="-1" aria-label="減らす">－</button><button class="step" data-step="${key}" data-d="1" aria-label="増やす">＋</button></div></div>`;
   }
 }
 
 function renderShop() {
-  const need = S.items.filter(i => buyCount(i) > 0);
-  // 数が足りて買わなくなった品目のチェックは外しておく
-  S.checked.forEach(id => { if (!need.some(i => i.id === id)) S.checked.delete(id); });
-  const open = need.filter(i => !S.checked.has(i.id));
-  const done = need.filter(i => S.checked.has(i.id));
-  $('shop-badge').textContent = open.length || '';
-  $('shop-badge').hidden = !open.length;
+  const need = S.items.filter(toBuy);
+  // 数が足りて買わなくなった品目は、チェックと今回買う分から外しておく
+  [S.checked, S.pinned].forEach(set => set.forEach(id => { if (!need.some(i => i.id === id)) set.delete(id); }));
+  const order = i => { const k = S.aisles.indexOf(i.aisle); return k < 0 ? S.aisles.length : k; };
+  const pinned = need.filter(i => S.pinned.has(i.id)).sort((a, b) => order(a) - order(b));
+  const rest = need.filter(i => !S.pinned.has(i.id));
+  const open = rest.filter(i => !S.checked.has(i.id)), done = rest.filter(i => S.checked.has(i.id));
+  const left = need.filter(i => !S.checked.has(i.id)).length;
+  $('shop-badge').textContent = left || '';
+  $('shop-badge').hidden = !left;
+  renderBar();
   if (!need.length) {
     $('shop-list').innerHTML = `<div class="empty"><span class="big-roco">${ROCO}</span><p>買う物はありません</p></div>`;
-    $('shop-done').hidden = true;
     return;
   }
-  $('shop-done').hidden = false;
+  // いちばん上に「今回買う分」の枠。空なら一言だけ
   let h = '';
+  if (pinned.length) {
+    const got = pinned.filter(i => S.checked.has(i.id)).length;
+    h += `<section class="pin-box"><h2 class="pin-h">📌 今回買う分<span class="pin-n">${got} / ${pinned.length}</span></h2>${pinned.map(i => shopRow(i, true)).join('')}</section>`;
+  } else h += '<p class="hint pin-hint">行の 📌 を押すと、上の「今回買う分」に入ります</p>';
   const aisles = [...S.aisles, ...new Set(open.map(i => i.aisle).filter(a => !S.aisles.includes(a)))];
   aisles.forEach(a => {
     const list = open.filter(i => i.aisle === a);
     if (!list.length) return;
-    h += `<h2>${aIcon(a)} ${esc(a)}</h2><div class="card list">${list.map(shopRow).join('')}</div>`;
+    h += `<h2 class="band">${aIcon(a)} ${esc(a)}</h2><div class="slist">${list.map(i => shopRow(i, false)).join('')}</div>`;
   });
-  if (done.length) h += `<h2 class="dim">✓ かごに入れた（${done.length}）</h2><div class="card list">${done.map(shopRow).join('')}</div>`;
+  if (done.length) h += `<h2 class="band dim">✓ かごに入れた（${done.length}）</h2><div class="slist">${done.map(i => shopRow(i, false)).join('')}</div>`;
   $('shop-list').innerHTML = h;
 
-  function shopRow(i) {
-    const on = S.checked.has(i.id);
-    const u = uses(i);
-    const words = [];
-    if (i.target || u.length) words.push(`家に ${fmtAmt(i.have)}${i.unit}`);
-    if (i.pack) words.push(`${i.pack}${i.unit}入り`);
-    return `<button class="row check${on ? ' on' : ''}" data-check="${i.id}" aria-pressed="${on}">
-      <span class="box">${on ? '✓' : ''}</span>
-      <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${rtags(u, false)}${esc(words.join('・'))}</span></span>
-      <span class="qty">${esc(buyLabel(i))}</span></button>`;
+  // 名前と「家に 0個」だけ（枠の中は売り場の絵文字も）。買う数は出さない
+  function shopRow(i, inPin) {
+    const on = S.checked.has(i.id), pin = S.pinned.has(i.id);
+    return `<div class="srow${on ? ' on' : ''}">
+      <button class="s-check" data-check="${i.id}" aria-pressed="${on}"><span class="circle">${on ? '✓' : ''}</span>
+        <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${inPin ? aIcon(i.aisle) + ' ' : ''}家に ${esc(fmtAmt(i.have) + i.unit)}</span></span></button>
+      <button class="pin${pin ? ' on' : ''}" data-pin="${i.id}" aria-label="${pin ? '今回買う分から外す' : '今回買う分に入れる'}" aria-pressed="${pin}">📌</button></div>`;
   }
+}
+// 1つでもチェックすると、買い物の画面のときだけ「買い物おわり」の帯を出す
+function renderBar() {
+  const n = S.checked.size, on = n > 0 && $('app').dataset.view === 'shop';
+  $('shop-bar').hidden = !on;
+  $('app').classList.toggle('has-bar', on);
+  $('shop-bar').innerHTML = `<span>🛒 買い物おわり</span><span class="bar-n">${n}品</span><span aria-hidden="true">›</span>`;
 }
 
 function renderEdit() {
@@ -614,7 +685,7 @@ function renderEdit() {
     const rice = p.id === '冷凍' ? `<div class="row"><div class="nm"><span class="name">冷凍ご飯</span><span class="sub">置いておきたい数</span></div>${stepper('tRice', S.riceTarget + '個')}</div>` : '';
     h += `<h3>${p.icon} ${p.id}</h3><div class="card list">` + rice + list.map(i =>
       `<div class="row"><div class="nm"><span class="name">${esc(i.name)}</span>
-        <span class="sub">${esc(`${aIcon(i.aisle)} ${i.aisle}・置いておきたい ${i.target}${i.unit}${i.pack ? `・${i.pack}${i.unit}入り` : ''}`)}${uses(i).map(([e, n, per]) =>
+        <span class="sub">${esc(`${aIcon(i.aisle)} ${i.aisle}・置いておきたい ${i.target}${i.unit}`)}${uses(i).map(([e, n, per]) =>
           `<span class="rtag">${e} ${esc(fmtAmt(per) + i.unit)}</span>`).join('')}</span></div>
         <button class="btn small" data-edit="${i.id}">直す</button></div>`).join('') + '</div>';
   });
@@ -654,7 +725,11 @@ function renderAll() { save(); renderNotices(); renderHome(); renderShop(); rend
 function showView(v) {
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === v));
   ['home','shop','edit'].forEach(x => $('view-' + x).hidden = x !== v);
+  $('app').dataset.view = v;
+  $('view-title').textContent = VIEWS[v][0];
+  $('theme-color').content = VIEWS[v][1];
   $('body').scrollTop = 0;
+  renderBar();
 }
 // 直すの中：入口（''）か、その中身の画面を出す
 function openSub(k) {
@@ -694,19 +769,42 @@ document.addEventListener('click', e => {
   renderAll();
 });
 
-// ---- 使いかけ ----
-$('home-list').addEventListener('click', e => {
-  const on = e.target.closest('[data-open]'), off = e.target.closest('[data-opened]');
-  if (on) {
-    const it = S.items.find(i => i.id === +on.dataset.open); if (!it) return;
-    it.have = Math.max(0, round2(it.have - 1)); it.opened = true; renderAll();
-    toast(`「${it.name}」を開けました（未開封 −1）`, () => { it.have = round2(it.have + 1); it.opened = false; renderAll(); toast('元に戻しました'); });
-  } else if (off) {
-    const it = S.items.find(i => i.id === +off.dataset.opened); if (!it) return;
-    it.opened = false; renderAll();
-    toast(`「${it.name}」の使いかけを使い切りました`, () => { it.opened = true; renderAll(); toast('元に戻しました'); });
-  }
+// ---- おうち：置き場所へ飛ぶ・品目の小窓・使いかけ ----
+$('home-jump').addEventListener('click', e => {
+  const b = e.target.closest('[data-jump]'); if (!b) return;
+  // 中身の欄だけを動かす。上に貼りついたボタンの分だけ下げる
+  const box = $('body'), el = $('place-' + b.dataset.jump); if (!el) return;
+  box.scrollTo({top:box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - $('home-jump').offsetHeight, behavior:'smooth'});
 });
+$('home-list').addEventListener('click', e => {
+  const n = e.target.closest('[data-info]'); if (n) { infoForm(S.items.find(i => i.id === +n.dataset.info)); return; }
+  const off = e.target.closest('[data-opened]'); if (!off) return;
+  const it = S.items.find(i => i.id === +off.dataset.opened); if (!it) return;
+  it.opened = false; renderAll();
+  toast(`「${it.name}」の使いかけを使い切りました`, () => { it.opened = true; renderAll(); toast('元に戻しました'); });
+});
+// 品目の小窓：家にある数・置いておきたい数・使う献立・買い物リストに出ているか
+function infoForm(it) {
+  if (!it) return;
+  const loose = looseItem(it);
+  const used = [...S.meals.filter(m => m.parts.some(p => p.ref === it.id)).map(m => {
+      const per = mealPer(it, m); return `${MEAL_ICON[m.key]} ${m.name} ${per ? `1回に ${fmtAmt(per)}${it.unit}` : '量を決めない'}`; }),
+    ...(it.perBag ? [`${MEAL_ICON.晩} 晩ごはん 1袋に ${fmtAmt(it.perBag)}${it.unit}`] : [])];
+  openSheet(`<h2>${placeIcon(it.place)} ${esc(it.name)}</h2>
+    <div class="card">
+      <div class="row"><div class="nm"><span class="name">家にある数</span>${loose ? '<span class="sub">未開封の数</span>' : ''}</div><span class="qty">${esc(fmtAmt(it.have) + it.unit)}</span></div>
+      <div class="row"><div class="nm"><span class="name">置いておきたい数</span><span class="sub">献立の分は別に足します</span></div><span class="qty">${esc(it.target + it.unit)}</span></div>
+      ${used.length ? `<div class="row"><div class="nm"><span class="name">使う献立</span><span class="sub">${used.map(t => `<span class="rtag">${esc(t)}</span>`).join('')}</span></div></div>` : ''}
+      <div class="row"><div class="nm"><span class="name">${toBuy(it) ? '🛒 買い物リストに出ています' : '買い物リストには出ていません'}</span></div></div>
+    </div>
+    ${loose ? '<p class="hint">開けたら［開けた］で、未開封 −1・使いかけの札が付きます。</p>' : ''}
+    <div class="sheet-btns">${loose && !it.opened && it.have >= 1 ? '<button class="btn" id="i-open">開けた</button>' : ''}<button class="btn" id="i-edit">品目を直す</button><button class="btn primary" data-close>閉じる</button></div>`);
+  if ($('i-open')) $('i-open').onclick = () => {
+    it.have = Math.max(0, round2(it.have - 1)); it.opened = true; closeSheet(); renderAll();
+    toast(`「${it.name}」を開けました（未開封 −1）`, () => { it.have = round2(it.have + 1); it.opened = false; renderAll(); toast('元に戻しました'); });
+  };
+  $('i-edit').onclick = () => itemForm(it);
+}
 
 // ---- 〇ごはん食べた ----
 $('meal-acts').addEventListener('click', e => { const b = e.target.closest('[data-eat]'); if (b) eat(b.dataset.eat); });
@@ -766,13 +864,19 @@ function askKeys() {
   if (dinnerParts().length && !doneToday('晩') && night) keys.push('晩');
   return keys;
 }
+// チェックが残ったまま開いたら「買った数、入れる？」。食べた？と同じ時は1つの画面にまとめる
+let buyLater = false;   // あとで を押したら、開き直すまで聞かない
 function openAsk() {
-  const keys = askKeys();
-  if (!keys.length) { closeAsk(); return; }
+  const keys = askKeys(), buy = S.checked.size > 0 && !buyLater;
+  if (!keys.length && !buy) { closeAsk(); return; }
   const night = mins() >= 19 * 60;
+  const hi = buy ? (keys.length ? 'おかえり。ごはん、食べた？' : 'おかえり。買った数、入れる？')
+    : night ? 'おつかれさま。ごはん、食べた？' : 'おはよう。朝ごはん、食べた？';
   $('ask').innerHTML = `<div class="ask-in">
     <span class="ask-roco">${ROCO}</span>
-    <p class="ask-hi">${night ? 'おつかれさま。ごはん、食べた？' : 'おはよう。朝ごはん、食べた？'}</p>
+    <p class="ask-hi">${hi}</p>
+    ${buy ? `<div class="ask-card"><p class="hint">🛒 チェックした物が ${S.checked.size}品 残っています</p>
+      <button class="btn primary big" id="ask-buy">買った数を入れる</button></div>` : ''}
     ${keys.map(k => `<div class="ask-card">
       ${k === '朝' && night ? '<p class="hint">朝の分が、まだ押されていません</p>' : ''}
       <button class="btn primary big" data-ask-eat="${k}">${MEAL_ICON[k]} ${k}ごはん食べた</button>
@@ -786,36 +890,65 @@ let askT;
 function closeAsk() { const el = $('ask'); if (el.hidden) return; el.classList.remove('in'); askT = setTimeout(() => el.hidden = true, 200); }
 $('ask').addEventListener('click', e => {
   const a = e.target.closest('[data-ask-eat]'), s = e.target.closest('[data-ask-skip]');
-  if (a) { if (eat(a.dataset.askEat)) openAsk(); }
+  if (e.target.closest('#ask-buy')) { buyLater = true; closeAsk(); showView('shop'); doneForm(); }
+  else if (a) { if (eat(a.dataset.askEat)) openAsk(); }
   else if (s) {
     const k = s.dataset.askSkip, d = todayStr();
     (S.skip[d] = S.skip[d] || []).push(k); save();
     toast(`今日の${k}ごはんは、減らしませんでした`, () => { S.skip[d] = (S.skip[d] || []).filter(x => x !== k); save(); toast('元に戻しました'); });
     openAsk();
   }
-  else if (e.target.closest('#ask-later')) closeAsk();
+  else if (e.target.closest('#ask-later')) { buyLater = true; closeAsk(); }
 });
 
 // ---- 買い物 ----
 $('shop-list').addEventListener('click', e => {
+  const p = e.target.closest('[data-pin]');
+  if (p) { const id = +p.dataset.pin; S.pinned.has(id) ? S.pinned.delete(id) : S.pinned.add(id); renderAll(); return; }
   const b = e.target.closest('[data-check]');
   if (!b) return;
   const id = +b.dataset.check;
   S.checked.has(id) ? S.checked.delete(id) : S.checked.add(id);
   renderAll();
+  // 今回買う分の最後の1つをチェックしたら、ロコが声をかける
+  if (S.pinned.has(id) && S.checked.has(id) && [...S.pinned].every(x => S.checked.has(x))) gotAll();
 });
-$('shop-done').addEventListener('click', () => {
-  const n = S.checked.size;
-  openSheet(`<h2>買い物おわり</h2>
-    <p>かごに入れた ${n} 品を「おうち」の数に足して、チェックを全部外します。</p>
-    ${n ? '' : '<p class="hint">まだ何もチェックしていません。</p>'}
-    <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="done-ok">足して外す</button></div>`);
-  $('done-ok').onclick = () => {
-    S.items.forEach(i => { if (S.checked.has(i.id)) i.have = round2(i.have + buyAdd(i)); });
-    S.checked.clear();
-    closeSheet(); renderAll(); toast(`${n}品を「おうち」に足しました`);
+function gotAll() {
+  openSheet(`<div class="got"><span class="ask-roco">${ROCO}</span><h2>今回の分、そろった？</h2>
+    <p>📌 今回買う分を、全部チェックしました。</p></div>
+    <div class="sheet-btns"><button class="btn" data-close>まだ買う</button><button class="btn primary" id="got-ok">買い物おわりへ</button></div>`);
+  $('got-ok').onclick = doneForm;
+}
+$('shop-bar').addEventListener('click', () => doneForm());
+// 買い物おわり：チェックした物だけ並べ、買った数を入れる（最初は前回買った数。初めては1）
+function doneForm() {
+  const list = S.items.filter(i => S.checked.has(i.id));
+  const q = new Map(list.map(i => [i.id, i.last || 1]));
+  const draw = () => {
+    $('buy-rows').innerHTML = list.map(i => `<div class="row${q.get(i.id) ? '' : ' off'}"><div class="nm"><span class="name">${esc(i.name)}</span>
+      <span class="sub">家に ${esc(fmtAmt(i.have) + i.unit)}${i.last ? '' : '・初めて'}</span></div>
+      <div class="stepper"><button class="step" data-buy-step="${i.id}" data-d="-1" aria-label="減らす">－</button><span class="num">${q.get(i.id)}${esc(i.unit)}</span><button class="step" data-buy-step="${i.id}" data-d="1" aria-label="増やす">＋</button></div></div>`).join('');
   };
-});
+  openSheet(`<h2>🛒 買い物おわり</h2>
+    <p class="hint">買った数を入れてね。最初の数は、前回買った数です。0 にした物は足しません。</p>
+    ${list.length ? '<div class="card" id="buy-rows"></div>' : '<p class="hint">まだ何もチェックしていません。</p>'}
+    <p class="hint">家で入れるなら、あとででも大丈夫。チェックはそのまま残ります。</p>
+    <div class="sheet-btns"><button class="btn" data-close>あとで</button><button class="btn primary" id="done-ok"${list.length ? '' : ' disabled'}>おうちに足す</button></div>`);
+  if (!list.length) return;
+  draw();
+  $('buy-rows').onclick = e => { const b = e.target.closest('[data-buy-step]'); if (!b) return; const id = +b.dataset.buyStep; q.set(id, Math.max(0, q.get(id) + +b.dataset.d)); draw(); };
+  $('done-ok').onclick = () => {
+    const before = {items:S.items.map(i => [i, i.have, i.last]), checked:new Set(S.checked), pinned:new Set(S.pinned)};
+    let n = 0;
+    list.forEach(i => { const v = q.get(i.id); if (v) { i.have = round2(i.have + v); i.last = v; n++; } });
+    S.checked.clear(); S.pinned.clear();
+    closeSheet(); renderAll();
+    toast(`${n}品をおうちに足しました`, () => {
+      before.items.forEach(([i, h, l]) => { i.have = h; i.last = l; }); S.checked = before.checked; S.pinned = before.pinned;
+      renderAll(); toast('元に戻しました');
+    });
+  };
+}
 
 // ---- 袋・ご飯 ----
 $('act-make').addEventListener('click', () => {
@@ -904,7 +1037,7 @@ $('edit-items').addEventListener('click', e => { const b = e.target.closest('[da
 $('item-add').addEventListener('click', () => itemForm(null));
 
 function itemForm(it) {
-  const v = it || {name:'', place:'冷蔵', aisle:S.unset, unit:'個', target:1, perBag:0, pack:0, trackOpen:false};
+  const v = it || {name:'', place:'冷蔵', aisle:S.unset, unit:'個', target:1, perBag:0, trackOpen:false};
   openSheet(`<h2>${it ? '品目を直す' : '品目を足す'}</h2>
     <div class="form">
       <label class="lbl" for="f-name">名前</label><input id="f-name" value="${esc(v.name)}" placeholder="例：えのき">
@@ -916,9 +1049,7 @@ function itemForm(it) {
         <div><label class="lbl" for="f-target">置いておきたい数</label><input id="f-target" type="number" inputmode="decimal" min="0" value="${v.target}"></div>
         <div><label class="lbl" for="f-unit">単位</label><input id="f-unit" value="${esc(v.unit)}"></div>
       </div>
-      <p class="hint">献立の分は、ここの数とは別に足します。献立だけで使う物は 0 でOK</p>
-      <label class="lbl" for="f-pack">1パック何個入り（ばら売りなら 0）</label><input id="f-pack" type="number" inputmode="numeric" min="0" value="${v.pack || 0}">
-      <p class="hint">入れると、家の数は単位で数えて、買い物リストにはパックで出します（例：卵 10個入り）</p>
+      <p class="hint">献立の分は、ここの数とは別に足します。献立だけで使う物は 0 でOK。豚こまのように量が毎回変わる物は、単位を「パック」にして 1/2 パックのように数えると楽です</p>
       <label class="checkline"><input type="checkbox" id="f-open"${v.trackOpen ? ' checked' : ''}> 🔓 使いかけを数える（［開けた］と使いかけの札を出す）</label>
     </div>
     <div class="sheet-btns">${it ? '<button class="btn danger" id="f-del">消す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="f-save">${it ? '保存' : '足す'}</button></div>`);
@@ -926,16 +1057,16 @@ function itemForm(it) {
     const name = $('f-name').value.trim();
     if (!name) { $('f-name').focus(); $('f-name').classList.add('err'); return; }
     const data = {name, place:$('f-place').value, aisle:$('f-aisle').value, unit:$('f-unit').value.trim() || '個',
-      target:Math.max(0, +$('f-target').value || 0), pack:Math.max(0, Math.round(+$('f-pack').value || 0)), trackOpen:$('f-open').checked};
+      target:Math.max(0, +$('f-target').value || 0), trackOpen:$('f-open').checked};
     if (!data.trackOpen) data.opened = false;
-    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, perBag:0, opened:false, ...data});
+    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, perBag:0, last:0, opened:false, ...data});
     closeSheet(); renderAll(); toast(it ? `「${name}」を直しました` : `「${name}」を足しました`);
   };
   if (it) $('f-del').onclick = () => {
     $('sheet').querySelector('.sheet-btns').innerHTML =
       `<p class="confirm">「${esc(it.name)}」を消しますか？献立からも外れます。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="f-del-ok">消す</button>`;
     $('f-del-ok').onclick = () => {
-      S.items = S.items.filter(i => i !== it); S.checked.delete(it.id);
+      S.items = S.items.filter(i => i !== it); S.checked.delete(it.id); S.pinned.delete(it.id);
       S.meals.forEach(m => m.parts = m.parts.filter(p => p.ref !== it.id));
       closeSheet(); renderAll(); toast(`「${it.name}」を消しました`);
     };
@@ -987,7 +1118,7 @@ function makeNewItem(x) {
   const name = $(x + '-name').value.trim();
   if (!name) { $(x + '-name').focus(); $(x + '-name').classList.add('err'); return null; }
   const it = {id:nextId++, name, place:$(x + '-place').value, aisle:$(x + '-aisle').value, unit:$(x + '-unit-in').value.trim() || '個',
-    have:0, target:0, perBag:0, pack:0, trackOpen:false, opened:false};
+    have:0, target:0, perBag:0, last:0, trackOpen:false, opened:false};
   S.items.push(it);
   return it;
 }
@@ -1127,14 +1258,15 @@ $('toast-undo').addEventListener('click', () => { const f = undoFn; undoFn = nul
 $('ver').textContent = `ロコのおうち帳 v${VERSION}`;
 const first = load();
 renderAll();
-if (first) { showView('home'); toast('まず「おうち」で、今ある数を入れてね'); }
+showView(first ? 'home' : 'shop');
+if (first) toast('まず「おうち」で、今ある数を入れてね');
 openAsk();
 // 戻ってきたら描き直す（日付が変わっているかも）。5分以上あけたら、開き直したのと同じに扱う
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const reopen = Date.now() - hiddenAt >= 5 * 60 * 1000;
-  if (reopen) hidden = [];
+  if (reopen) { hidden = []; buyLater = false; }
   renderAll();
   if (reopen) openAsk();
 });

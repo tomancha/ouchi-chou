@@ -92,7 +92,6 @@ h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; col
 .amounts { display:grid; grid-template-columns:repeat(6, 1fr); gap:var(--s1); }
 .amt { padding:var(--s2) 0; font-variant-numeric:tabular-nums; }
 .amt.on { background:var(--primary); border-color:var(--primary); color:#fff; }
-.wide-amt { grid-column:1 / -1; }
 .free-amt { display:flex; align-items:center; gap:var(--s2); margin-top:var(--s2); font-size:14px; color:var(--ink-2); }
 .free-amt input { width:120px; min-height:36px; padding:var(--s1) var(--s2); font-size:16px; }
 
@@ -115,11 +114,20 @@ span.t-name { cursor:default; }
 .t-buy { position:absolute; top:6px; right:var(--s1); font-size:14px; line-height:1; }
 .t-num { font-size:20px; line-height:1.2; font-weight:700; font-variant-numeric:tabular-nums; }
 .t-num small { margin-left:2px; font-size:14px; font-weight:400; color:var(--ink-2); }
-.t-open, .t-sp { align-self:flex-start; padding:0 var(--s1); border-radius:var(--r-s); font:14px/1.4 var(--sans); white-space:nowrap; }
-.t-open { border:0; background:var(--warn-soft); color:var(--ink); cursor:pointer; }
-.t-sp { background:var(--page); color:var(--ink-2); }
+.t-look { font-size:14px; line-height:24px; color:var(--ink-2); white-space:nowrap; }
 .t-step { display:grid; grid-template-columns:1fr 1fr; gap:var(--s1); margin-top:auto; }
 .t-step .step { width:100%; height:36px; font-size:18px; }
+/* 見て決める品目：数の代わりに［そろそろ買う］。押すと緑になり、もう一度押すと取り消し */
+.t-want { margin-top:auto; width:100%; height:36px; padding:0 var(--s1); border:1px solid var(--line-strong); border-radius:var(--r-m); background:var(--surface);
+  color:var(--ink); font:700 14px/1 var(--sans); white-space:nowrap; cursor:pointer; transition:transform var(--d-press) var(--e-std), background var(--d-press) var(--e-std); }
+.t-want:active { transform:scale(0.97); }
+.t-want.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+/* 小窓の「要る数」の内訳 */
+.need { list-style:none; margin:0; padding:0 0 var(--s2); }
+.need li { display:flex; justify-content:space-between; gap:var(--s2); color:var(--ink-2); font-size:14px; line-height:1.6; }
+.need li span:last-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.need li.pick { color:var(--ink); font-weight:700; }
+.need small { display:block; font-size:14px; font-weight:400; color:var(--ink-2); }
 .sheet .card { background:var(--page); border:0; margin-bottom:var(--s2); }
 
 /* 開いたときの「ごはん食べた？」。画面いっぱいに出して、あとでで閉じられる */
@@ -328,7 +336,7 @@ textarea { resize:vertical; }
       <div class="panel" data-sub="meals" hidden>
         <button class="back" data-back>‹ 戻る</button>
         <h2 class="sub-title">🍳 献立</h2>
-        <p class="hint">置いておきたい数は「1回の量 × 何日分」を、品目の数に足して出します。</p>
+        <p class="hint" id="meals-hint">献立で要る数は「1回の量 × 何日分」。品目の「置いておきたい数」とくらべて、大きい方を家に置いておきます（足し算はしません）。</p>
         <div id="edit-meals" class="stack-0"></div>
       </div>
 
@@ -379,7 +387,7 @@ textarea { resize:vertical; }
 </div>
 
 <script>
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 // ロコの顔のドット絵（メモ箱のアイコンから、右下の印を除いたもの）
 const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
@@ -452,6 +460,7 @@ function firstData() {
 // ---- 保存（この iPhone の中だけ） ----
 // 品目の id は読むたびに振り直す。チェック・今回買う分・献立の材料は「何番目の品目か」で保存する
 // 品目の last は前回買った数。古いデータの pack（1パック何個入り）は読み飛ばす
+// look は見て決める品目（数を数えない）、want は［そろそろ買う］を押した印。古いデータの trackOpen（使いかけを数える）は look にする
 const KEY = 'ouchi-chou';
 let S, nextId = 1;
 let hidden = [];   // ✕ で消した知らせ（保存しない。開き直すとまた出る）
@@ -461,8 +470,8 @@ function fromData(d) {
   const aisles = Array.isArray(d.aisles) && d.aisles.length ? [...d.aisles] : base.aisles;
   const unset = d.unset && aisles.includes(d.unset) ? d.unset : UNSET;
   if (!aisles.includes(unset)) aisles.push(unset);   // 古いデータには「未設定」が無い
-  const items = (Array.isArray(d.items) ? d.items : []).map(({pack, ...r}) => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0,
-    perBag:+r.perBag || 0, last:Math.max(0, Math.round(+r.last || 0)), trackOpen:!!r.trackOpen, opened:!!r.opened}));
+  const items = (Array.isArray(d.items) ? d.items : []).map(({pack, trackOpen, opened, ...r}) => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0,
+    perBag:+r.perBag || 0, last:Math.max(0, Math.round(+r.last || 0)), look:!!(r.look || trackOpen), want:!!r.want}));
   const byIndex = list => new Set((Array.isArray(list) ? list : []).map(k => ids[k]).filter(Boolean));
   const ids = items.map(i => i.id);
   const meals = MEALS.map(([key, name]) => {
@@ -471,6 +480,9 @@ function fromData(d) {
       .filter(p => p.ref !== undefined);
     return {key, name, days:Math.max(1, Math.round(+m.days || 3)), last:m.last || null, parts};
   });
+  // 古いデータの「量を決めない」材料（量が 0）は、品目を見て決めるにする（ほかで量を数えている物は除く）
+  const counted = new Set([...items.filter(i => i.perBag).map(i => i.id), ...meals.flatMap(m => m.parts.filter(p => p.per).map(p => p.ref))]);
+  meals.forEach(m => m.parts.forEach(p => { const it = items.find(i => i.id === p.ref); if (it && !p.per && !counted.has(it.id)) it.look = true; }));
   const skip = d.skip && Array.isArray(d.skip[todayStr()]) ? {[todayStr()]: d.skip[todayStr()]} : {};
   return {
     aisles, unset,
@@ -534,11 +546,12 @@ const mealNeed = it => S.meals.reduce((a, m) => a + mealPer(it, m) * m.days, 0);
 // 何のために要るかの印：[絵文字, 置いておく量, 1回の量]
 const uses = it => [...S.meals.filter(m => mealPer(it, m)).map(m => [MEAL_ICON[m.key], mealPer(it, m) * m.days, mealPer(it, m)]),
   ...(bagNeed(it) ? [[MEAL_ICON.晩, bagNeed(it), it.perBag]] : [])];
+// 要る数：置いておきたい数と、献立・袋で要る数の大きい方（足し算にしない）
+const needAmt = it => Math.max(it.target, bagNeed(it) + mealNeed(it));
 // 足りない数（品目の単位で）。買い物リストには、足りない物を出す（買う数は出さない）
-const needCount = it => { const x = it.target + bagNeed(it) + mealNeed(it) - it.have; return x > 1e-9 ? x : 0; };
-const toBuy = it => needCount(it) > 0;
-// 量を決めない品目（献立にも袋にも量が無い物）は、未開封を数えて「使いかけ」の札を付けられる
-const looseItem = it => it.trackOpen && !it.perBag && !S.meals.some(m => mealPer(it, m));
+const needCount = it => { const x = needAmt(it) - it.have; return x > 1e-9 ? x : 0; };
+// 見て決める品目は、［そろそろ買う］を押したときだけ出す
+const toBuy = it => it.look ? it.want : needCount(it) > 0;
 const dinnerParts = () => S.items.filter(i => i.perBag);
 const partName = p => p.ref === 'rice' ? '冷凍ご飯' : (S.items.find(i => i.id === p.ref) || {}).name || '';
 const partUnit = p => p.ref === 'rice' ? '個' : (S.items.find(i => i.id === p.ref) || {}).unit || '';
@@ -586,11 +599,11 @@ function renderHome() {
       tiles.push(tile('<span class="t-name">冷凍ご飯</span>', S.rice.length, '個', '', 'rice'));
     }
     S.items.filter(i => i.place === p.id).forEach(i => {
-      // 量を決めない物：数は未開封だけ。使いかけは札で見せ、押すと使い切った
-      const loose = looseItem(i);
-      const tag = !loose ? '' : i.opened ? `<button class="t-open" data-opened="${i.id}" aria-label="使いかけを使い切った">🔓 使いかけ</button>` : '<span class="t-sp">未開封</span>';
-      tiles.push(tile(`<button class="t-name" data-info="${i.id}">${esc(i.name)}</button>${toBuy(i) ? '<span class="t-buy" aria-label="買う物">🛒</span>' : ''}`,
-        fmtAmt(i.have), i.unit, tag, 'i' + i.id));
+      const name = `<button class="t-name" data-info="${i.id}">${esc(i.name)}</button>${toBuy(i) ? '<span class="t-buy" aria-label="買う物">🛒</span>' : ''}`;
+      // 見て決める物：数の代わりに［そろそろ買う］
+      if (i.look) tiles.push(`<div class="tile">${name}<span class="t-look">👀 見て決める</span>
+        <button class="t-want${i.want ? ' on' : ''}" data-want="${i.id}" aria-pressed="${i.want}">${i.want ? '🛒 買う' : 'そろそろ買う'}</button></div>`);
+      else tiles.push(tile(name, fmtAmt(i.have), i.unit, '', 'i' + i.id));
     });
     if (!tiles.length) return;
     h += `<h2 class="place-h" id="place-${pk}">${p.icon} ${p.id}</h2><div class="tiles">${tiles.join('')}</div>`;
@@ -635,12 +648,12 @@ function renderShop() {
   if (done.length) h += `<h2 class="band dim">✓ かごに入れた（${done.length}）</h2><div class="slist">${done.map(i => shopRow(i, false)).join('')}</div>`;
   $('shop-list').innerHTML = h;
 
-  // 名前と「家に 0個」だけ（枠の中は売り場の絵文字も）。買う数は出さない
+  // 名前と「家に 0個」だけ（枠の中は売り場の絵文字も）。買う数は出さない。見て決める物は「👀 見て決める」
   function shopRow(i, inPin) {
     const on = S.checked.has(i.id), pin = S.pinned.has(i.id);
     return `<div class="srow${on ? ' on' : ''}">
       <button class="s-check" data-check="${i.id}" aria-pressed="${on}"><span class="circle">${on ? '✓' : ''}</span>
-        <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${inPin ? aIcon(i.aisle) + ' ' : ''}家に ${esc(fmtAmt(i.have) + i.unit)}</span></span></button>
+        <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${inPin ? aIcon(i.aisle) + ' ' : ''}${i.look ? '👀 見て決める' : esc('家に ' + fmtAmt(i.have) + i.unit)}</span></span></button>
       <button class="pin${pin ? ' on' : ''}" data-pin="${i.id}" aria-label="${pin ? '今回買う分から外す' : '今回買う分に入れる'}" aria-pressed="${pin}">📌</button></div>`;
   }
 }
@@ -670,7 +683,7 @@ function renderEdit() {
       <div class="meal-in">
         ${m.parts.length ? `<div class="card">${m.parts.map((p, k) =>
           `<div class="row"><div class="nm"><span class="name">${esc(partName(p))}</span>
-            <span class="sub">${p.per ? esc(`1回に ${fmtAmt(p.per)}${partUnit(p)}`) : '量を決めない（残りを見て自分で減らす）'}</span></div>
+            <span class="sub">${(S.items.find(i => i.id === p.ref) || {}).look ? '👀 見て決める' : p.per ? esc(`1回に ${fmtAmt(p.per)}${partUnit(p)}`) : 'この献立では量を数えない'}</span></div>
             <button class="btn small" data-part="${m.key}:${k}">直す</button></div>`).join('')}</div>`
           : '<p class="hint">まだ材料がありません。足すと、おうちに「食べた」ボタンが出ます。</p>'}
         <div class="card"><div class="row"><div class="nm"><span class="name">何日分を置いておく</span></div>${stepper('mDays:' + m.key, m.days + '日')}</div></div>
@@ -685,7 +698,7 @@ function renderEdit() {
     const rice = p.id === '冷凍' ? `<div class="row"><div class="nm"><span class="name">冷凍ご飯</span><span class="sub">置いておきたい数</span></div>${stepper('tRice', S.riceTarget + '個')}</div>` : '';
     h += `<h3>${p.icon} ${p.id}</h3><div class="card list">` + rice + list.map(i =>
       `<div class="row"><div class="nm"><span class="name">${esc(i.name)}</span>
-        <span class="sub">${esc(`${aIcon(i.aisle)} ${i.aisle}・置いておきたい ${i.target}${i.unit}`)}${uses(i).map(([e, n, per]) =>
+        <span class="sub">${esc(`${aIcon(i.aisle)} ${i.aisle}・${i.look ? '👀 見て決める' : `置いておきたい ${i.target}${i.unit}`}`)}${i.look ? '' : uses(i).map(([e, n, per]) =>
           `<span class="rtag">${e} ${esc(fmtAmt(per) + i.unit)}</span>`).join('')}</span></div>
         <button class="btn small" data-edit="${i.id}">直す</button></div>`).join('') + '</div>';
   });
@@ -769,7 +782,7 @@ document.addEventListener('click', e => {
   renderAll();
 });
 
-// ---- おうち：置き場所へ飛ぶ・品目の小窓・使いかけ ----
+// ---- おうち：置き場所へ飛ぶ・品目の小窓・そろそろ買う ----
 $('home-jump').addEventListener('click', e => {
   const b = e.target.closest('[data-jump]'); if (!b) return;
   // 中身の欄だけを動かす。上に貼りついたボタンの分だけ下げる
@@ -778,31 +791,58 @@ $('home-jump').addEventListener('click', e => {
 });
 $('home-list').addEventListener('click', e => {
   const n = e.target.closest('[data-info]'); if (n) { infoForm(S.items.find(i => i.id === +n.dataset.info)); return; }
-  const off = e.target.closest('[data-opened]'); if (!off) return;
-  const it = S.items.find(i => i.id === +off.dataset.opened); if (!it) return;
-  it.opened = false; renderAll();
-  toast(`「${it.name}」の使いかけを使い切りました`, () => { it.opened = true; renderAll(); toast('元に戻しました'); });
+  const w = e.target.closest('[data-want]'); if (w) toggleWant(S.items.find(i => i.id === +w.dataset.want));
 });
-// 品目の小窓：家にある数・置いておきたい数・使う献立・買い物リストに出ているか
+// 見て決める品目の［そろそろ買う］。もう一度押すと取り消す
+function toggleWant(it) {
+  if (!it) return;
+  it.want = !it.want;
+  if (!it.want) { S.checked.delete(it.id); S.pinned.delete(it.id); }
+  renderAll();
+  toast(it.want ? `「${it.name}」を買い物リストに出しました` : `「${it.name}」を買い物リストから外しました`);
+}
+// 要る数の内訳：[印と名前, 中身, 量]。献立・袋の分と、置いておきたい数
+function needLines(it) {
+  const u = it.unit, lines = [];
+  S.meals.forEach(m => { const per = mealPer(it, m); if (per) lines.push([`${MEAL_ICON[m.key]} ${m.name}`, `1回に ${fmtAmt(per)}${u} × ${m.days}日分`, per * m.days]); });
+  if (it.perBag) {
+    // 食べる日に入れる物は、今ある袋の分も要る
+    const n = it.onDay ? `（今ある${S.bags.length}袋＋あと${makeCount()}袋）` : `あと${makeCount()}袋作る`;
+    lines.push([`${MEAL_ICON.晩} 晩ごはんの袋`, `1袋に ${fmtAmt(it.perBag)}${u} × ${n}`, bagNeed(it)]);
+  }
+  return lines;
+}
+// 品目の小窓：家にある数・要る数の内訳・買い物リストに出ているか
 function infoForm(it) {
   if (!it) return;
-  const loose = looseItem(it);
   const used = [...S.meals.filter(m => m.parts.some(p => p.ref === it.id)).map(m => {
-      const per = mealPer(it, m); return `${MEAL_ICON[m.key]} ${m.name} ${per ? `1回に ${fmtAmt(per)}${it.unit}` : '量を決めない'}`; }),
+      const per = mealPer(it, m); return `${MEAL_ICON[m.key]} ${m.name}${per && !it.look ? ` 1回に ${fmtAmt(per)}${it.unit}` : ''}`; }),
     ...(it.perBag ? [`${MEAL_ICON.晩} 晩ごはん 1袋に ${fmtAmt(it.perBag)}${it.unit}`] : [])];
-  openSheet(`<h2>${placeIcon(it.place)} ${esc(it.name)}</h2>
-    <div class="card">
-      <div class="row"><div class="nm"><span class="name">家にある数</span>${loose ? '<span class="sub">未開封の数</span>' : ''}</div><span class="qty">${esc(fmtAmt(it.have) + it.unit)}</span></div>
-      <div class="row"><div class="nm"><span class="name">置いておきたい数</span><span class="sub">献立の分は別に足します</span></div><span class="qty">${esc(it.target + it.unit)}</span></div>
+  const amt = x => esc(fmtAmt(x) + it.unit);
+  let body;
+  if (it.look) {
+    body = `<div class="row"><div class="nm"><span class="name">👀 見て決める</span><span class="sub">数は数えません。減ってきたら［そろそろ買う］</span></div></div>
       ${used.length ? `<div class="row"><div class="nm"><span class="name">使う献立</span><span class="sub">${used.map(t => `<span class="rtag">${esc(t)}</span>`).join('')}</span></div></div>` : ''}
-      <div class="row"><div class="nm"><span class="name">${toBuy(it) ? '🛒 買い物リストに出ています' : '買い物リストには出ていません'}</span></div></div>
-    </div>
-    ${loose ? '<p class="hint">開けたら［開けた］で、未開封 −1・使いかけの札が付きます。</p>' : ''}
-    <div class="sheet-btns">${loose && !it.opened && it.have >= 1 ? '<button class="btn" id="i-open">開けた</button>' : ''}<button class="btn" id="i-edit">品目を直す</button><button class="btn primary" data-close>閉じる</button></div>`);
-  if ($('i-open')) $('i-open').onclick = () => {
-    it.have = Math.max(0, round2(it.have - 1)); it.opened = true; closeSheet(); renderAll();
-    toast(`「${it.name}」を開けました（未開封 −1）`, () => { it.have = round2(it.have + 1); it.opened = false; renderAll(); toast('元に戻しました'); });
-  };
+      <div class="row"><div class="nm"><span class="name">${it.want ? '🛒 買い物リストに出ています' : '買い物リストには出ていません'}</span></div></div>`;
+  } else {
+    // 献立・袋の合計と置いておきたい数の、大きい方が要る数
+    const lines = needLines(it), sets = bagNeed(it) + mealNeed(it), useSets = sets >= it.target && sets > 0;
+    const li = (a, b, cls) => `<li${cls ? ' class="pick"' : ''}><span>${a}</span><span>${b}</span></li>`;
+    const list = [
+      ...lines.map(([n, d, v]) => li(`${esc(n)}<small>${esc(d)}</small>`, amt(v), useSets && lines.length === 1)),
+      ...(lines.length > 1 ? [li('献立・袋の合計', amt(sets), useSets)] : []),
+      li('置いておきたい数', amt(it.target), !useSets),
+    ].join('');
+    const short = needCount(it);
+    body = `<div class="row"><div class="nm"><span class="name">家にある数</span></div><span class="qty">${amt(it.have)}</span></div>
+      <div class="need-box"><div class="row"><div class="nm"><span class="name">要る数</span>${lines.length ? '<span class="sub">太字の方（大きい方）を要る数にします</span>' : ''}</div><span class="qty">${amt(needAmt(it))}</span></div>
+      <ul class="need">${list}</ul></div>
+      <div class="row"><div class="nm"><span class="name">${short > 0 ? `🛒 買い物リストに出ています（あと ${amt(short)} 足りない）` : '買い物リストには出ていません'}</span></div></div>`;
+  }
+  openSheet(`<h2>${placeIcon(it.place)} ${esc(it.name)}</h2>
+    <div class="card">${body}</div>
+    <div class="sheet-btns">${it.look ? `<button class="btn" id="i-want">${it.want ? '買うのをやめる' : 'そろそろ買う'}</button>` : ''}<button class="btn" id="i-edit">品目を直す</button><button class="btn primary" data-close>閉じる</button></div>`);
+  if ($('i-want')) $('i-want').onclick = () => { closeSheet(); toggleWant(it); };
   $('i-edit').onclick = () => itemForm(it);
 }
 
@@ -821,7 +861,7 @@ function eatDinner() {
   const before = {have:S.items.map(i => [i, i.have]), bags:[...S.bags], last:S.dinnerLast};
   S.bags.sort();
   S.bags.shift();
-  S.items.forEach(i => { if (i.onDay && i.perBag) i.have = Math.max(0, round2(i.have - i.perBag)); });
+  S.items.forEach(i => { if (i.onDay && i.perBag && !i.look) i.have = Math.max(0, round2(i.have - i.perBag)); });
   S.dinnerLast = nowStr();
   renderAll();
   toast('🌙 晩ごはんの分を減らしました（袋 −1）', () => {
@@ -840,7 +880,7 @@ function eat(key) {
   m.parts.forEach(p => {
     if (!p.per) return;
     if (p.ref === 'rice') { for (let k = 0; k < p.per; k++) S.rice.shift(); return; }
-    const it = S.items.find(i => i.id === p.ref); if (!it) return;
+    const it = S.items.find(i => i.id === p.ref); if (!it || it.look) return;   // 見て決める物は数えない
     const v = round2(it.have - p.per);
     it.have = v < 0.05 ? 0 : v;   // 1/3 を3回引いた端数は 0 にする
   });
@@ -924,8 +964,10 @@ $('shop-bar').addEventListener('click', () => doneForm());
 function doneForm() {
   const list = S.items.filter(i => S.checked.has(i.id));
   const q = new Map(list.map(i => [i.id, i.last || 1]));
+  // 見て決める物は数を入れない（買ったら［そろそろ買う］が外れるだけ）
   const draw = () => {
-    $('buy-rows').innerHTML = list.map(i => `<div class="row${q.get(i.id) ? '' : ' off'}"><div class="nm"><span class="name">${esc(i.name)}</span>
+    $('buy-rows').innerHTML = list.map(i => i.look ? `<div class="row look-row"><div class="nm"><span class="name">${esc(i.name)}</span>
+      <span class="sub">👀 見て決める・数は入れません</span></div><span class="qty">買った</span></div>` : `<div class="row${q.get(i.id) ? '' : ' off'}"><div class="nm"><span class="name">${esc(i.name)}</span>
       <span class="sub">家に ${esc(fmtAmt(i.have) + i.unit)}${i.last ? '' : '・初めて'}</span></div>
       <div class="stepper"><button class="step" data-buy-step="${i.id}" data-d="-1" aria-label="減らす">－</button><span class="num">${q.get(i.id)}${esc(i.unit)}</span><button class="step" data-buy-step="${i.id}" data-d="1" aria-label="増やす">＋</button></div></div>`).join('');
   };
@@ -938,13 +980,16 @@ function doneForm() {
   draw();
   $('buy-rows').onclick = e => { const b = e.target.closest('[data-buy-step]'); if (!b) return; const id = +b.dataset.buyStep; q.set(id, Math.max(0, q.get(id) + +b.dataset.d)); draw(); };
   $('done-ok').onclick = () => {
-    const before = {items:S.items.map(i => [i, i.have, i.last]), checked:new Set(S.checked), pinned:new Set(S.pinned)};
+    const before = {items:S.items.map(i => [i, i.have, i.last, i.want]), checked:new Set(S.checked), pinned:new Set(S.pinned)};
     let n = 0;
-    list.forEach(i => { const v = q.get(i.id); if (v) { i.have = round2(i.have + v); i.last = v; n++; } });
+    list.forEach(i => {
+      if (i.look) { i.want = false; n++; return; }
+      const v = q.get(i.id); if (v) { i.have = round2(i.have + v); i.last = v; n++; }
+    });
     S.checked.clear(); S.pinned.clear();
     closeSheet(); renderAll();
     toast(`${n}品をおうちに足しました`, () => {
-      before.items.forEach(([i, h, l]) => { i.have = h; i.last = l; }); S.checked = before.checked; S.pinned = before.pinned;
+      before.items.forEach(([i, h, l, w]) => { i.have = h; i.last = l; i.want = w; }); S.checked = before.checked; S.pinned = before.pinned;
       renderAll(); toast('元に戻しました');
     });
   };
@@ -954,7 +999,7 @@ function doneForm() {
 $('act-make').addEventListener('click', () => {
   let n = Math.max(1, makeCount());
   const draw = () => {
-    const use = S.items.filter(i => i.perBag && !i.onDay);
+    const use = S.items.filter(i => i.perBag && !i.onDay && !i.look);
     $('make-n').textContent = n + '袋';
     $('make-use').innerHTML = use.map(i => `<li><span>${esc(i.name)}</span><span>${esc(fmtAmt(i.perBag * n) + i.unit)}</span></li>`).join('');
   };
@@ -968,7 +1013,7 @@ $('act-make').addEventListener('click', () => {
   $('mk-m').onclick = () => { n = Math.max(1, n - 1); draw(); };
   $('mk-p').onclick = () => { n++; draw(); };
   $('make-ok').onclick = () => {
-    S.items.forEach(i => { if (i.perBag && !i.onDay) i.have = Math.max(0, round2(i.have - i.perBag * n)); });
+    S.items.forEach(i => { if (i.perBag && !i.onDay && !i.look) i.have = Math.max(0, round2(i.have - i.perBag * n)); });
     for (let k = 0; k < n; k++) S.bags.push(todayStr());
     closeSheet(); renderAll(); toast(`${n}袋を冷凍庫に入れました`);
   };
@@ -1037,7 +1082,7 @@ $('edit-items').addEventListener('click', e => { const b = e.target.closest('[da
 $('item-add').addEventListener('click', () => itemForm(null));
 
 function itemForm(it) {
-  const v = it || {name:'', place:'冷蔵', aisle:S.unset, unit:'個', target:1, perBag:0, trackOpen:false};
+  const v = it || {name:'', place:'冷蔵', aisle:S.unset, unit:'個', target:1, perBag:0, look:false};
   openSheet(`<h2>${it ? '品目を直す' : '品目を足す'}</h2>
     <div class="form">
       <label class="lbl" for="f-name">名前</label><input id="f-name" value="${esc(v.name)}" placeholder="例：えのき">
@@ -1045,21 +1090,24 @@ function itemForm(it) {
         <div><label class="lbl" for="f-place">置き場所</label><select id="f-place">${opt(PLACES.map(p => p.id), v.place, placeIcon)}</select></div>
         <div><label class="lbl" for="f-aisle">売り場</label><select id="f-aisle">${opt(S.aisles.includes(v.aisle) ? S.aisles : [...S.aisles, v.aisle], v.aisle, aIcon)}</select></div>
       </div>
-      <div class="two">
-        <div><label class="lbl" for="f-target">置いておきたい数</label><input id="f-target" type="number" inputmode="decimal" min="0" value="${v.target}"></div>
-        <div><label class="lbl" for="f-unit">単位</label><input id="f-unit" value="${esc(v.unit)}"></div>
+      <label class="checkline" id="f-look-line"><input type="checkbox" id="f-look"${v.look ? ' checked' : ''}> 👀 見て決める（数を数えない。減ってきたら［そろそろ買う］で買い物リストに出す。すりごま・切り干し大根など）</label>
+      <div id="f-count"${v.look ? ' hidden' : ''}>
+        <div class="two">
+          <div><label class="lbl" for="f-target">置いておきたい数</label><input id="f-target" type="number" inputmode="decimal" min="0" value="${v.target}"></div>
+          <div><label class="lbl" for="f-unit">単位</label><input id="f-unit" value="${esc(v.unit)}"></div>
+        </div>
+        <p class="hint" id="f-hint">献立・袋で要る数とくらべて、大きい方を家に置いておきます。献立だけで使う物は 0 でOK。単位を「食分」にして、1回に使う量を 1 にすると数えやすいです</p>
       </div>
-      <p class="hint">献立の分は、ここの数とは別に足します。献立だけで使う物は 0 でOK。豚こまのように量が毎回変わる物は、単位を「パック」にして 1/2 パックのように数えると楽です</p>
-      <label class="checkline"><input type="checkbox" id="f-open"${v.trackOpen ? ' checked' : ''}> 🔓 使いかけを数える（［開けた］と使いかけの札を出す）</label>
     </div>
     <div class="sheet-btns">${it ? '<button class="btn danger" id="f-del">消す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="f-save">${it ? '保存' : '足す'}</button></div>`);
+  $('f-look').onchange = () => { $('f-count').hidden = $('f-look').checked; };
   $('f-save').onclick = () => {
     const name = $('f-name').value.trim();
     if (!name) { $('f-name').focus(); $('f-name').classList.add('err'); return; }
     const data = {name, place:$('f-place').value, aisle:$('f-aisle').value, unit:$('f-unit').value.trim() || '個',
-      target:Math.max(0, +$('f-target').value || 0), trackOpen:$('f-open').checked};
-    if (!data.trackOpen) data.opened = false;
-    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, perBag:0, last:0, opened:false, ...data});
+      target:Math.max(0, +$('f-target').value || 0), look:$('f-look').checked};
+    if (!data.look) data.want = false;
+    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, perBag:0, last:0, want:false, ...data});
     closeSheet(); renderAll(); toast(it ? `「${name}」を直しました` : `「${name}」を足しました`);
   };
   if (it) $('f-del').onclick = () => {
@@ -1081,9 +1129,9 @@ $('edit-meals').addEventListener('click', e => {
 
 // 1回の量のボタン
 const AMOUNTS = [1/4, 1/3, 1/2, 1, 2, 3];
-const amountBtns = (cur, free) => `<div class="amounts" role="group" aria-label="量">${AMOUNTS.map(a =>
+const amountBtns = cur => `<div class="amounts" role="group" aria-label="量">${AMOUNTS.map(a =>
   `<button type="button" class="btn amt${Math.abs(a - cur) < 0.01 ? ' on' : ''}" data-amt="${a}">${fmtPer(a)}</button>`).join('')}
-  ${free ? `<button type="button" class="btn amt wide-amt${cur ? '' : ' on'}" data-amt="0">量を決めない</button>` : ''}</div>
+</div>
   <label class="free-amt">ほかの量 <input class="amt-free" inputmode="decimal" placeholder="例：1.5、2/3" value="${cur && !AMOUNTS.some(a => Math.abs(a - cur) < 0.01) ? (cur > 1 ? fmt(cur) : fmtPer(cur)) : ''}"></label>`;
 // 選んだボタンか、ほかの量の欄の数（読めないときは null）
 const pickAmt = box => {
@@ -1118,7 +1166,7 @@ function makeNewItem(x) {
   const name = $(x + '-name').value.trim();
   if (!name) { $(x + '-name').focus(); $(x + '-name').classList.add('err'); return null; }
   const it = {id:nextId++, name, place:$(x + '-place').value, aisle:$(x + '-aisle').value, unit:$(x + '-unit-in').value.trim() || '個',
-    have:0, target:0, perBag:0, last:0, trackOpen:false, opened:false};
+    have:0, target:0, perBag:0, last:0, look:false, want:false};
   S.items.push(it);
   return it;
 }
@@ -1139,9 +1187,12 @@ function partForm(key, k) {
         <option value="new">➕ 新しい品目を作る</option>
       </select>
       ${newItemFields('p')}
-      <p class="lbl">1回の量（<span id="p-unit-show"></span>）</p>
-      <div id="p-amt">${amountBtns(k >= 0 ? p.per : 1, true)}</div>
-      <p class="hint">「量を決めない」は、残りを見て自分で［－］を押す物（わかめ・味噌など）</p>
+      <div id="p-count">
+        <p class="lbl">1回の量（<span id="p-unit-show"></span>）</p>
+        <div id="p-amt">${amountBtns(k >= 0 && p.per ? p.per : 1)}</div>
+        <p class="hint">量を数えられない物（わかめ・味噌など）は、品目を「👀 見て決める」にしてね</p>
+      </div>
+      <p class="hint" id="p-look" hidden>👀 見て決める品目です（量は決めない）。減ってきたら、おうちで［そろそろ買う］を押してね</p>
     </div>
     <div class="sheet-btns">${k >= 0 ? '<button class="btn danger" id="p-del">外す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="p-save">${k >= 0 ? '保存' : '足す'}</button></div>`);
   const sync = () => {
@@ -1149,12 +1200,15 @@ function partForm(key, k) {
     $('p-new').hidden = v !== 'new';
     $('p-ref').classList.remove('err');
     $('p-unit-show').textContent = v === 'new' ? $('p-unit-in').value : v === 'rice' ? '個' : v ? (S.items.find(i => i.id === +v) || {}).unit || '' : '';
+    // 見て決める品目は、量のボタンを隠す
+    const look = !!(S.items.find(i => i.id === +v) || {}).look;
+    $('p-count').hidden = look; $('p-look').hidden = !look;
   };
   $('p-ref').onchange = sync; $('p-unit-in').oninput = sync; sync();
   $('p-save').onclick = () => {
     let ref = $('p-ref').value;
     if (!ref) { $('p-ref').classList.add('err'); $('p-ref').focus(); return; }
-    const per = pickAmt($('p-amt'));
+    const per = $('p-count').hidden ? 0 : pickAmt($('p-amt'));
     if (per === null) return;
     if (ref === 'new') { const it = makeNewItem('p'); if (!it) return; ref = it.id; }
     else if (ref !== 'rice') ref = +ref;
@@ -1182,7 +1236,7 @@ function dinnerForm(k) {
       </select>
       ${it ? '' : newItemFields('d')}
       <p class="lbl">1袋に入れる量（<span id="d-unit">${it ? esc(it.unit) : ''}</span>）</p>
-      <div id="d-amt">${amountBtns(it ? it.perBag : 1/4, false)}</div>
+      <div id="d-amt">${amountBtns(it ? it.perBag : 1/4)}</div>
       <label class="checkline"><input type="checkbox" id="d-day"${it && it.onDay ? ' checked' : ''}> 食べる日に入れる（袋には入れない。ジャガイモなど）</label>
     </div>
     <div class="sheet-btns">${it ? '<button class="btn danger" id="d-del">外す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="d-save">${it ? '保存' : '足す'}</button></div>`);

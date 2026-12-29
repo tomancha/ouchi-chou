@@ -3,24 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ロコのおうち帳</title>
-<meta name="theme-color" content="#a8561f" id="theme-color">
+<title>ロコの買い物帳</title>
+<meta name="theme-color" content="#197a4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- 時計の欄まで上の帯の色を伸ばす（文字は白） -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="おうち帳">
+<meta name="apple-mobile-web-app-title" content="買い物帳">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <style>
-/* 1枚のページ。上にロコの顔、真ん中に中身（いちばん上に知らせ）、下にタブ3つ */
+/* 1枚のページ。上に店の切り替え、真ん中にロコのマイバッグ（今回買う分）とそのほか、下に［買う物を足す］ */
 :root {
   --primary:#197a4b; --primary-hover:#115a36; --primary-soft:#e6f5ec; --primary-line:#9bd4b5;
   --page:#f2f2f2; --surface:#ffffff; --ink:#1a1a1a; --ink-2:#4d4d4d; --muted:#767676;
   --line:#e6e6e6; --line-strong:#949494; --bad:#ce0000; --bad-soft:#fdeeee; --warn:#c74700; --warn-soft:#ffeee2;
-  --screen-shop:#a8561f; --screen-shop-soft:#fbf1e8; --screen-home:#2b7f8f; --screen-home-soft:#e8f4f6; --screen-edit:#5f6670; --screen-edit-soft:#f1f2f4;
   --focus-ring:#ffd43d; --focus-ink:#000000;
   --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px;
@@ -30,171 +29,20 @@
 }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 [hidden] { display:none !important; }
-html, body { height:100%; margin:0; }
-body { background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.7; letter-spacing:0.02em;
-  -webkit-text-size-adjust:100%; overscroll-behavior:none; }
-
-/* 高さで決めず、画面の上下の端に貼りつける（ホーム画面から開くと、iPhone が時計の欄の分まで高さに入れてずれるため） */
-/* 画面ごとの目印の色：上の帯と、うすい背景だけ（ボタン・タブの選択は緑のまま） */
-.app { --band:var(--screen-shop); --bg:var(--screen-shop-soft);
-  position:fixed; top:0; bottom:0; left:0; right:0; max-width:560px; margin:0 auto; background:var(--bg); overflow:hidden;
-  display:flex; flex-direction:column; transition:background var(--d-move) var(--e-std); }
-.app[data-view="home"] { --band:var(--screen-home); --bg:var(--screen-home-soft); }
-.app[data-view="edit"] { --band:var(--screen-edit); --bg:var(--screen-edit-soft); }
-.top { display:flex; align-items:center; gap:var(--s2); background:var(--band); color:#fff; transition:background var(--d-move) var(--e-std);
-  padding:calc(var(--s2) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) var(--s2) max(16px, env(safe-area-inset-left, 0px)); }
-.top h1 { margin:0; font-size:20px; line-height:1.5; font-weight:700; }
-.app-name { margin-left:auto; font-size:14px; line-height:1.3; opacity:0.9; }
-.face { width:28px; height:28px; display:inline-flex; }
-.top .face { background:#fff; border-radius:var(--r-m); padding:2px; }
-.face svg, .toast svg { width:100%; height:100%; image-rendering:pixelated; }
-
-.notices { display:flex; flex-direction:column; gap:var(--s1); margin-bottom:var(--s2); }
-.notices:empty { display:none; }
-.notice { display:flex; align-items:center; gap:var(--s2); padding:var(--s2) var(--s1) var(--s2) var(--s3); border-radius:var(--r-m);
-  background:var(--surface); border:1px solid var(--line); font-size:16px; line-height:1.5; animation:enter var(--d-enter) var(--e-enter); }
-.notice.warn { background:var(--warn-soft); border-color:transparent; color:var(--ink); }
-.notice-t { flex:1; min-width:0; display:flex; align-items:center; gap:var(--s2); }
-.notice-t[data-go] { cursor:pointer; }
-.notice .go { margin-left:auto; color:var(--ink-2); font-weight:700; }
-.notice-x { flex-shrink:0; width:44px; height:44px; margin:calc(var(--s1) * -1) 0; border:0; border-radius:var(--r-m); background:none;
-  color:var(--ink-2); font:700 16px/1 var(--sans); cursor:pointer; touch-action:manipulation; transition:transform var(--d-press) var(--e-std); }
-.notice-x:active { transform:scale(0.94); background:rgba(0,0,0,0.06); }
-
-.body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  padding:var(--s2) max(16px, env(safe-area-inset-right, 0px)) var(--s4) max(16px, env(safe-area-inset-left, 0px)); }
-.view { display:flex; flex-direction:column; gap:var(--s2); }
-.stack-0 { display:flex; flex-direction:column; gap:var(--s2); }
 h2 { margin:var(--s3) 0 0; font-size:16px; line-height:1.5; font-weight:700; color:var(--ink-2); }
-h3 { margin:var(--s2) 0 0; font-size:16px; line-height:1.5; font-weight:700; color:var(--ink-2); }
 .hint { margin:0; color:var(--ink-2); font-size:14px; line-height:1.5; }
-.ver { margin:var(--s4) 0 0; color:var(--muted); font-size:14px; text-align:center; }
-
-.actions { display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); }
-.actions .btn { width:100%; line-height:1.3; }
-
-/* 直す：入口と、その中身の画面 */
-.panel { display:flex; flex-direction:column; gap:var(--s2); }
-.panel.in { animation:enter var(--d-enter) var(--e-enter); }
-.go-sub { background:none; border-left:0; border-right:0; border-bottom:0; font:inherit; color:inherit; text-align:left; cursor:pointer; min-height:64px; touch-action:manipulation; }
-.go-sub:active { background:var(--page); }
-.menu-ic { font-size:24px; width:32px; text-align:center; flex-shrink:0; }
-.go-sub .chev, .back { color:var(--ink-2); font-weight:700; }
-.back { align-self:flex-start; min-height:44px; padding:0 var(--s2) 0 0; border:0; background:none; font:700 16px/1 var(--sans); cursor:pointer; }
-.sub-title { margin:0; font-size:20px; color:var(--ink); }
-.aisle-name { flex:1; min-height:44px; border:0; background:none; text-align:left; font:16px/1.5 var(--sans); color:var(--ink); cursor:pointer; padding:0; }
-.aisle-name:active { color:var(--ink-2); }
-.del-box { display:flex; flex-direction:column; gap:var(--s2); margin-top:var(--s3); padding:var(--s2) 0; }
-.del-box .sheet-btns { margin-top:0; }
-.del-box .sheet-btns .danger { margin-right:0; }
-
-/* 1回の量のボタン：押した1つだけ緑 */
-.amounts { display:grid; grid-template-columns:repeat(6, 1fr); gap:var(--s1); }
-.amt { padding:var(--s2) 0; font-variant-numeric:tabular-nums; }
-.amt.on { background:var(--primary); border-color:var(--primary); color:#fff; }
-.free-amt { display:flex; align-items:center; gap:var(--s2); margin-top:var(--s2); font-size:14px; color:var(--ink-2); }
-.free-amt input { width:120px; min-height:36px; padding:var(--s1) var(--s2); font-size:16px; }
-
-/* 直す：設定画面ふう（灰色の背景に、枠なしの白い角丸の一覧） */
-#view-edit .card, #view-edit .aisles, #view-edit details.meal { border:0; }
-
-/* おうち：置き場所ごとの3列のタイル */
-.jump { position:sticky; top:calc(var(--s2) * -1); z-index:2; display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s1);
-  margin:calc(var(--s2) * -1) calc(var(--s3) * -1) 0; padding:var(--s2) var(--s3); background:var(--bg); }
-.jump .btn { padding:var(--s1) 0; font-size:14px; white-space:nowrap; }
-.place-h { margin:var(--s3) 0 0; color:var(--ink); font-size:20px; }
-.tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--s1); }
-.tile { position:relative; display:flex; flex-direction:column; gap:2px; padding:var(--s1) var(--s1) var(--s1) var(--s2); background:var(--surface);
-  border:1px solid var(--line); border-radius:var(--r-m); min-width:0; }
-/* 名前は1行。はみ出す所は端をうすくぼかす */
-.t-name { display:block; overflow:hidden; white-space:nowrap; padding:0; margin-right:18px; border:0; background:none; min-height:24px;
-  font:700 14px/24px var(--sans); color:var(--ink); text-align:left; cursor:pointer;
-  -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent calc(100% - 4px)); mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent calc(100% - 4px)); }
-span.t-name { cursor:default; }
-.t-buy { position:absolute; top:6px; right:var(--s1); font-size:14px; line-height:1; }
-.t-num { font-size:20px; line-height:1.2; font-weight:700; font-variant-numeric:tabular-nums; }
-.t-num small { margin-left:2px; font-size:14px; font-weight:400; color:var(--ink-2); }
-.t-look { font-size:14px; line-height:24px; color:var(--ink-2); white-space:nowrap; }
-.t-step { display:grid; grid-template-columns:1fr 1fr; gap:var(--s1); margin-top:auto; }
-.t-step .step { width:100%; height:36px; font-size:18px; }
-/* 見て決める品目：数の代わりに［そろそろ買う］。押すと緑になり、もう一度押すと取り消し */
-.t-want { margin-top:auto; width:100%; height:36px; padding:0 var(--s1); border:1px solid var(--line-strong); border-radius:var(--r-m); background:var(--surface);
-  color:var(--ink); font:700 14px/1 var(--sans); white-space:nowrap; cursor:pointer; transition:transform var(--d-press) var(--e-std), background var(--d-press) var(--e-std); }
-.t-want:active { transform:scale(0.97); }
-.t-want.on { background:var(--primary); border-color:var(--primary); color:#fff; }
-/* 小窓の「要る数」の内訳 */
-.need { list-style:none; margin:0; padding:0 0 var(--s2); }
-.need li { display:flex; justify-content:space-between; gap:var(--s2); color:var(--ink-2); font-size:14px; line-height:1.6; }
-.need li span:last-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
-.need li.pick { color:var(--ink); font-weight:700; }
-.need small { display:block; font-size:14px; font-weight:400; color:var(--ink-2); }
-.sheet .card { background:var(--page); border:0; margin-bottom:var(--s2); }
-
-/* 開いたときの「ごはん食べた？」。画面いっぱいに出して、あとでで閉じられる */
-.ask { position:absolute; inset:0; z-index:4; background:var(--page); overflow-y:auto; display:flex;
-  opacity:0; transition:opacity var(--d-exit) var(--e-exit); }
-.ask.in { opacity:1; transition:opacity var(--d-enter) var(--e-enter); }
-.ask-in { margin:auto; width:100%; display:flex; flex-direction:column; align-items:center; gap:var(--s3);
-  padding:calc(var(--s4) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--s4) + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .ask-roco { width:64px; height:64px; display:block; }
 .ask-roco svg { width:100%; height:100%; image-rendering:pixelated; }
-.ask-hi { margin:0; font-size:20px; line-height:1.5; font-weight:700; text-align:center; }
-.ask-card { width:100%; display:flex; flex-direction:column; align-items:center; gap:var(--s2); padding:var(--s3);
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); animation:enter var(--d-enter) var(--e-enter); }
-.ask-card .hint { text-align:center; }
-.btn.big { width:100%; min-height:72px; font-size:20px; border-radius:var(--r-l); }
-.btn.later { min-width:160px; }
-
-.card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); padding:0 var(--s3); }
-.card.stack { display:flex; flex-direction:column; gap:var(--s2); padding:var(--s3); }
-.row { display:flex; align-items:center; gap:var(--s2); min-height:56px; padding-block:var(--s2); border-top:1px solid var(--line); width:100%; }
-.list .row:first-child, .card > .row:first-child { border-top:0; }
-.nm { flex:1; min-width:0; display:flex; flex-direction:column; }
 .name { font-weight:700; line-height:1.4; overflow-wrap:anywhere; }
-.sub { color:var(--muted); font-size:14px; line-height:1.3; display:flex; gap:var(--s1); align-items:center; flex-wrap:wrap; }
-.rtag { background:var(--page); color:var(--ink-2); border-radius:var(--r-s); padding:0 var(--s1); font-size:14px; line-height:1.5; white-space:nowrap; }
-
-/* 献立：ご飯ごとに畳める */
-details.meal { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); }
-details.meal summary { list-style:none; display:flex; align-items:center; gap:var(--s2); min-height:52px; padding:0 var(--s3);
-  font-weight:700; cursor:pointer; }
-details.meal summary::-webkit-details-marker { display:none; }
-details.meal summary > span:first-child { flex:1; }
-details.meal .cnt { color:var(--muted); font-size:14px; font-weight:400; }
-details.meal .chev { color:var(--ink-2); transition:transform var(--d-move) var(--e-std); }
-details.meal[open] .chev { transform:rotate(90deg); }
-.meal-in { display:flex; flex-direction:column; gap:var(--s2); padding:0 var(--s3) var(--s3); animation:enter var(--d-enter) var(--e-enter); }
-.meal-in .btn.wide { margin-top:0; }
-
-.stepper { display:flex; align-items:center; gap:var(--s1); flex-shrink:0; }
-.step { width:44px; height:44px; border-radius:var(--r-m); border:1px solid var(--line-strong); background:var(--surface);
-  color:var(--ink); font:700 20px/1 var(--sans); cursor:pointer; touch-action:manipulation;
-  transition:transform var(--d-press) var(--e-std), background var(--d-press) var(--e-std); }
-.step:active { transform:scale(0.94); background:var(--page); }
-.num { min-width:3.2em; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
-
 .btn { min-height:44px; padding:var(--s2) var(--s3); border-radius:var(--r-m); border:1px solid var(--line-strong); background:var(--surface);
   color:var(--ink); font:700 16px/1 var(--sans); letter-spacing:0.02em; cursor:pointer; touch-action:manipulation;
   transition:transform var(--d-press) var(--e-std), background var(--d-press) var(--e-std); }
 .btn:active { transform:scale(0.97); }
 .btn.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
 .btn.primary:active { background:var(--primary-hover); }
-.btn.danger { color:var(--bad); border-color:var(--bad); }
-.btn.small { min-height:36px; padding:var(--s1) var(--s3); }
 .btn:disabled { opacity:0.35; cursor:default; }
-.btn.wide { width:100%; margin-top:var(--s2); }
-
-/* 買い物：お店で使うチェックリスト */
-.pin-box { background:var(--surface); border:2px solid var(--ink); border-radius:var(--r-l); padding:0 var(--s3) var(--s1); }
-.pin-h { display:flex; align-items:center; justify-content:space-between; margin:0; padding:var(--s2) 0; font-size:20px; color:var(--ink); border-bottom:1px solid var(--line); }
 .pin-n { font-size:16px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
-.pin-box .srow:first-of-type { border-top:0; }
-.pin-hint { padding:var(--s2) var(--s3); background:var(--surface); border:1px dashed var(--line-strong); border-radius:var(--r-m); }
-.band { margin:var(--s3) calc(var(--s3) * -1) 0; padding:var(--s1) var(--s3); background:var(--line); color:var(--ink); font-size:16px; }
-.band.dim { color:var(--ink-2); }
-.slist { background:var(--surface); margin:0 calc(var(--s3) * -1); padding:0 var(--s3); }
 .srow { display:flex; align-items:center; gap:var(--s1); border-top:1px solid var(--line); }
-.slist .srow:first-child { border-top:0; }
 .s-check { flex:1; min-width:0; display:flex; align-items:center; gap:var(--s3); min-height:60px; padding:var(--s2) 0; border:0; background:none;
   font:inherit; color:inherit; text-align:left; cursor:pointer; touch-action:manipulation; }
 .circle { width:32px; height:32px; flex-shrink:0; border:2px solid var(--line-strong); border-radius:var(--r-full); display:inline-flex;
@@ -207,58 +55,15 @@ details.meal[open] .chev { transform:rotate(90deg); }
   filter:grayscale(1); opacity:0.35; transition:opacity var(--d-press) var(--e-std), transform var(--d-press) var(--e-std); }
 .pin.on { filter:none; opacity:1; }
 .pin:active { transform:scale(0.9); }
-.qty { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.row.off .name { color:var(--muted); text-decoration:line-through; }
-/* 1つでもチェックすると、タブのすぐ上に出たままになる帯 */
-.shop-bar { display:flex; align-items:center; gap:var(--s2); min-height:52px; border:0; background:var(--primary); color:#fff;
-  padding:0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
-  font:700 18px/1 var(--sans); cursor:pointer; touch-action:manipulation; animation:up var(--d-enter) var(--e-enter); }
-.shop-bar .bar-n { margin-left:auto; font-size:16px; }
-.shop-bar:active { background:var(--primary-hover); }
 .got { display:flex; flex-direction:column; align-items:center; text-align:center; }
 .got h2 { margin:var(--s2) 0 0; }
-
-.empty { display:flex; flex-direction:column; align-items:center; padding:var(--s5) 0; color:var(--ink-2); }
-.big-roco { width:64px; height:64px; display:block; }
-.big-roco svg { width:100%; height:100%; image-rendering:pixelated; }
-.empty p { margin:var(--s2) 0 0; }
-
-.aisles { list-style:none; margin:0; padding:0 var(--s3); background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); }
-.aisle { display:flex; align-items:center; justify-content:space-between; gap:var(--s2); min-height:52px; border-top:1px solid var(--line); }
-.aisle:first-child { border-top:0; }
-.mv { display:flex; gap:var(--s1); }
-
-.recipe { list-style:none; margin:0; padding:var(--s2) 0; }
-.recipe li { display:flex; justify-content:space-between; gap:var(--s2); padding-block:var(--s1); }
-.recipe li span:last-child { font-variant-numeric:tabular-nums; color:var(--ink-2); }
-
 .lbl { font-size:14px; line-height:1.3; color:var(--ink-2); font-weight:700; }
 input, select, textarea { width:100%; min-height:44px; padding:var(--s2); border:1px solid var(--line-strong); border-radius:var(--r-m);
   background:var(--surface); color:var(--ink); font:16px/1.5 var(--sans); }
-select:disabled { background:var(--page); color:var(--muted); }
-input.err, select.err { border-color:var(--bad); background:var(--bad-soft); }
 textarea { resize:vertical; }
 .form { display:flex; flex-direction:column; gap:var(--s1); }
 .form .lbl { margin-top:var(--s2); }
 .form .hint { margin-top:var(--s1); }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); }
-.two > div { display:flex; flex-direction:column; gap:var(--s1); min-width:0; }
-.two .lbl { margin-top:var(--s2); }
-.checkline { display:flex; align-items:center; gap:var(--s2); min-height:44px; margin-top:var(--s1); cursor:pointer; }
-.checkline input { width:24px; min-height:24px; height:24px; accent-color:var(--primary); flex-shrink:0; }
-
-.tabs { display:grid; grid-template-columns:repeat(3, 1fr); background:var(--surface); border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom, 0px); }
-.tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:var(--s1); padding:var(--s1) 0; border:0; background:none;
-  color:var(--ink-2); font:700 14px/1 var(--sans); cursor:pointer; touch-action:manipulation; }
-.tab .ti { font-size:22px; line-height:1; filter:grayscale(1); opacity:0.7; transition:filter var(--d-press) var(--e-std); }
-.tab[aria-selected="true"] { color:var(--primary); }
-.tab[aria-selected="true"] .ti { filter:none; opacity:1; }
-.tab[aria-selected="true"]::before { content:""; position:absolute; top:0; left:25%; right:25%; height:3px; border-radius:0 0 var(--r-s) var(--r-s); background:var(--primary); }
-.badge { position:absolute; top:2px; left:calc(50% + 8px); min-width:20px; height:20px; padding:0 6px; border-radius:var(--r-full);
-  background:var(--ink); color:#fff; font:700 14px/20px var(--sans); }
-.badge[hidden] { display:none; }
-
 .overlay { position:absolute; inset:0; background:rgba(0,0,0,0.32); opacity:0; transition:opacity var(--d-exit) var(--e-exit); z-index:5; }
 .overlay.in { opacity:1; transition:opacity var(--d-enter) var(--e-enter); }
 .sheet { position:absolute; left:0; right:0; bottom:0; max-height:85%; overflow-y:auto; z-index:6; background:var(--surface);
@@ -268,128 +73,122 @@ textarea { resize:vertical; }
 .sheet h2 { margin:0 0 var(--s2); font-size:20px; color:var(--ink); }
 .sheet p { margin:0 0 var(--s2); }
 .sheet-btns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--s2); margin-top:var(--s3); }
-.sheet-btns .danger { margin-right:auto; }
-.confirm { width:100%; margin:0; font-weight:700; color:var(--bad); }
-.chips { display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2); }
-
-/* 知らせはタブ（48px）のすぐ上。買い物おわりの帯が出ているときは、その上 */
-.toast { position:absolute; left:var(--s3); right:var(--s3); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); z-index:7;
-  display:flex; align-items:center; gap:var(--s2);
-  padding:var(--s2) var(--s3); border-radius:var(--r-l); background:var(--ink); color:#fff; line-height:1.5;
-  opacity:0; transform:translateY(8px); transition:opacity var(--d-exit) var(--e-exit), transform var(--d-exit) var(--e-exit); }
-.app.has-bar .toast { bottom:calc(128px + env(safe-area-inset-bottom, 0px)); }
-.toast.in { opacity:1; transform:none; transition:opacity var(--d-enter) var(--e-enter), transform var(--d-enter) var(--e-enter); }
-.toast > span:first-child { width:28px; height:28px; flex-shrink:0; }
-.toast.in > span:first-child { animation:hop var(--d-move) var(--e-std); }
-#toast-text { flex:1; min-width:0; }
-.toast-btn { flex-shrink:0; min-height:36px; padding:var(--s1) var(--s2); border:1px solid #fff; border-radius:var(--r-m); background:none;
-  color:#fff; font:700 16px/1 var(--sans); cursor:pointer; touch-action:manipulation; transition:transform var(--d-press) var(--e-std); }
-.toast-btn:active { transform:scale(0.97); }
-
-@keyframes enter { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
-@keyframes up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-@keyframes hop { 0%,100% { transform:none; } 50% { transform:translateY(-6px); } }
-
 :focus { outline:none; }
 :focus-visible { outline:2px solid var(--focus-ink); outline-offset:2px; box-shadow:0 0 0 4px var(--focus-ring); }
-
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
+.gear { width:44px; height:36px; border:0; border-radius:var(--r-m); background:rgba(255,255,255,0.18); font-size:20px; line-height:1; cursor:pointer; }
+.gear:active { transform:scale(0.94); }
+.shops { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--s1); margin:var(--s2) var(--s3) 0; padding:var(--s1); border-radius:var(--r-m); background:rgba(0,0,0,0.08); }
+.shops.in-form { margin:0; }
+.shop-tab { display:flex; align-items:center; justify-content:center; gap:var(--s1); min-height:44px; border:0; border-radius:var(--r-m); background:none; color:var(--ink-2); font:700 16px/1 var(--sans); cursor:pointer; touch-action:manipulation; }
+.shop-tab[aria-pressed="true"] { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,0.2); }
+.shop-n { min-width:20px; padding:0 6px; border-radius:var(--r-full); background:var(--ink); color:#fff; font:700 14px/20px var(--sans); }
+.srow.hot:not(.on) { margin:0 calc(var(--s3) * -1); padding-left:var(--s3); padding-right:var(--s3); background:#ebf8f0; }
+html, body { height:100%; margin:0; }
+body { background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.7; letter-spacing:0.02em; -webkit-text-size-adjust:100%; overscroll-behavior:none; }
+/* 高さで決めず、画面の上下の端に貼りつける（ホーム画面から開くと、iPhone が時計の欄の分まで高さに入れてずれるため） */
+.app { --edge:#3a2418; position:fixed; top:0; bottom:0; left:0; right:0; max-width:560px; margin:0 auto; background:var(--primary); overflow:hidden; display:flex; flex-direction:column; }
+.body { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+.btop { padding:calc(var(--s2) + env(safe-area-inset-top, 0px)) var(--s3) 0; color:#fff; }
+.btop-row { display:flex; align-items:center; justify-content:space-between; }
+.btop h1 { margin:0; font-size:18px; line-height:1.5; }
+.btop .shops { margin:var(--s2) 0 0; background:rgba(0,0,0,0.22); }
+.btop .shop-tab { color:#fff; }
+.btop .shop-tab[aria-pressed="true"] { color:var(--ink); }
+.body { padding:0; display:flex; flex-direction:column; }
+.scene { position:relative; flex-shrink:0; padding:96px var(--s3) 0; background:linear-gradient(to bottom, var(--primary) calc(100% - 32px), #fff calc(100% - 32px)); }
+/* ロコはバッグの後ろから顔を出す */
+.peek { position:absolute; top:12px; left:50%; width:96px; height:96px; margin-left:-48px; }
+.peek svg { width:100%; height:100%; image-rendering:pixelated; }
+.scene.heavy .peek { animation:wobble 500ms var(--e-std) 2; }
+.bubble { position:absolute; top:20px; left:calc(50% + 60px); margin:0; padding:var(--s1) 12px; border-radius:var(--r-l) var(--r-l) var(--r-l) var(--r-s); background:#fff; color:var(--ink); font-size:14px; font-weight:700; line-height:1.6; white-space:nowrap; }
+.bag { --fat:0; position:relative; margin:0 calc(28px - 28px * var(--fat)); border:3px solid var(--edge); border-radius:10px 10px calc(20px + 16px * var(--fat)) calc(20px + 16px * var(--fat)); background:#fff; transform-origin:50% 100%; transition:margin var(--d-move) var(--e-std), border-radius var(--d-move) var(--e-std); }
+/* 持ち手はロコの後ろ */
+.handle { position:absolute; top:35px; left:50%; width:208px; height:64px; margin-left:-104px; }
+.hem { height:14px; margin:0; border-radius:6px 6px 0 0; background:#f1d3b2; border-bottom:2px dashed #8a5a3a; }
+.bag-h, .rest-h { display:flex; justify-content:space-between; align-items:baseline; margin:0; color:var(--ink); }
+.bag-h { padding:var(--s2) var(--s3) var(--s1); font-size:18px; }
+.bag #bag-list { padding-bottom:var(--s3); }
+.bag .srow, .bag .srow.hot:not(.on) { margin:0; padding:0 var(--s2) 0 var(--s3); }
+.bag .bag-h + .srow { border-top-color:transparent; }
+.bag-empty { margin:0; padding:var(--s3); text-align:center; color:var(--ink-2); }
+#rest { flex:1; background:#fff; padding:var(--s3) var(--s3) var(--s4); }
+#rest .srow { padding-right:var(--s2); }
+.rest-h { padding:var(--s2) 0 var(--s1); }
+.rest-h.dim { margin-top:var(--s3); color:var(--ink-2); }
+.rest-none { margin:0; padding:var(--s3) 0; text-align:center; color:var(--ink-2); }
+.srow { background:#fff; }
+.bag .srow { background:none; }
+.srow.flying { position:relative; z-index:3; background:#fff; border-radius:var(--r-m); box-shadow:0 4px 16px rgba(0,0,0,0.2); }
+.s-check .name { flex:1; min-width:0; }
+.s-check { gap:12px; }
+.dock { display:flex; gap:var(--s2); padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
+.dock .btn { min-height:56px; border-radius:var(--r-l); font-size:18px; }
+#open-add { flex:1; background:var(--primary); border-color:var(--primary); color:#fff; }
+#finish { flex:1; }
+.dock:has(#finish:not([hidden])) #open-add { flex:0 0 64px; background:#fff; color:var(--primary); font-size:24px; padding:0; }
+/* ＋ の小窓。中のボタンだけが動き、数と足す欄は下に残る */
+.sheet.tall { height:88%; max-height:88%; display:flex; flex-direction:column; gap:var(--s2); overflow:hidden; padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
+.add-head { display:flex; align-items:center; justify-content:space-between; gap:var(--s2); }
+.add-head h2 { margin:0; font-size:18px; }
+.picks { position:relative; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); align-content:start; gap:var(--s2); padding:12px 10px var(--s2); }
+.pick-w { position:relative; }
+.pick { display:flex; flex-direction:column; align-items:center; gap:0; width:100%; height:80px; padding:4px 2px 0; border:2px solid var(--line); border-radius:var(--r-m); background:#fff; color:var(--ink); font:700 14px/1.2 var(--sans); letter-spacing:0; overflow-wrap:anywhere; cursor:pointer; touch-action:manipulation; transition:transform var(--d-press) var(--e-std), background var(--d-press) var(--e-std); }
+.pick-i { flex-shrink:0; width:36px; height:36px; }
+.pick-i svg { display:block; width:36px; height:36px; }
+.pick-i.letter { border:1px solid #e8d3ae; border-radius:var(--r-full); background:#fff3dd; color:#4a3426; font-size:17px; line-height:34px; }
+.pick-n { flex:1; display:flex; align-items:center; text-align:center; }
+/* 長押しで選択や拡大が出ないようにする */
+.pick-w, .srow, .shop-tab { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.pick.ghost-pick { position:absolute; z-index:6; margin:0; border-color:var(--primary); background:var(--primary); color:#fff; pointer-events:none; }
+.picks.editing .pick-w { animation:jiggle 220ms linear infinite; touch-action:none; }
+.picks.editing .pick-w:nth-child(2n) { animation-duration:250ms; animation-delay:-90ms; }
+.picks.editing .pick-w:nth-child(3n) { animation-duration:235ms; animation-delay:-150ms; animation-direction:reverse; }
+.picks.editing .pick { cursor:grab; touch-action:none; }
+.pick-w.dragging, .picks.editing .pick-w.dragging { animation:none; z-index:5; }
+.dragging .pick { box-shadow:0 8px 24px rgba(0,0,0,0.28); }
+.pick-x { position:absolute; z-index:2; top:-16px; left:-16px; width:44px; height:44px; padding:0; border:0; background:none; color:#fff; font:700 16px/24px var(--sans); cursor:pointer; }
+.pick-x::before { content:""; position:absolute; inset:8px; z-index:-1; border-radius:var(--r-full); background:var(--ink-2); }
+.shop-tab.drop { background:var(--primary); color:#fff; transform:scale(1.04); }
+@keyframes jiggle { 0%,100% { transform:translate(-0.4px,0.3px) rotate(-0.55deg); } 25% { transform:translate(0.3px,-0.4px) rotate(0.2deg); } 50% { transform:translate(0.4px,0.3px) rotate(0.55deg); } 75% { transform:translate(-0.3px,-0.3px) rotate(-0.2deg); } }
+/* 編集モードを抜けるボタンは、［リストに戻る］の緑と見分けがつく黒 */
+.btn.add-done.exit { background:var(--ink); border-color:var(--ink); }
+.hurry { margin-right:calc(var(--s1) * -1); }
+.undo-link { display:block; margin:var(--s3) auto 0; min-height:44px; padding:0 var(--s2); border:0; background:none; color:var(--ink-2); font:14px/1.5 var(--sans); text-decoration:underline; cursor:pointer; }
+.pick:active { transform:scale(0.94); }
+.pick[aria-pressed="true"] { background:var(--primary); border-color:var(--primary); color:#fff; }
+.add-form { display:flex; gap:var(--s2); }
+.add-form input { flex:1; min-width:0; } .add-form .btn { flex-shrink:0; }
+.add-done { min-height:52px; }
+@keyframes wobble { 0%,100% { transform:none; } 25% { transform:rotate(-4deg); } 75% { transform:rotate(4deg); } }
+.flash { animation:flash 900ms var(--e-std); }
+@keyframes flash { 0%,60% { box-shadow:0 0 0 8px var(--focus-ring); } 100% { box-shadow:none; } }
+/* 控え */
+.bk-note { min-height:1.7em; margin:var(--s1) 0 0; font-weight:700; }
+.ver { margin-right:auto; align-self:center; color:var(--muted); font-size:14px; }
+/* キーボードが出ている間は、足す欄と品目のボタンだけにする */
+.kb .sheet.tall { height:calc(100% - env(safe-area-inset-top, 0px)); max-height:none; padding-bottom:var(--s2); }
+.kb .sheet.tall .shops, .kb .sheet.tall .add-done { display:none; }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<div class="app" id="app" data-view="shop">
-  <header class="top">
-    <span class="face" data-roco="face"></span>
-    <h1 id="view-title">🛒 買い物</h1>
-    <span class="app-name">ロコのおうち帳</span>
-  </header>
-
+<div class="app" id="app">
+  <header class="btop"><div class="btop-row"><h1 id="title">ロコの買い物帳</h1><button class="gear" id="backup" aria-label="控え">💾</button></div><div class="shops" id="shops"></div></header>
   <main class="body" id="body">
-    <div class="notices" id="notices"></div>
-    <!-- おうち -->
-    <section class="view" id="view-home" hidden>
-      <nav class="jump" id="home-jump"></nav>
-      <div id="meal-acts"></div>
-      <div class="actions">
-        <button class="btn" id="act-make">🧊 袋を作った</button>
-        <button class="btn" id="act-rice">🍚 ご飯を炊いた</button>
-      </div>
-      <div id="home-list"></div>
-    </section>
-
-    <!-- 買い物 -->
-    <section class="view" id="view-shop">
-      <div id="shop-list"></div>
-    </section>
-
-    <!-- 直す -->
-    <section class="view" id="view-edit" hidden>
-      <!-- 入口 -->
-      <div class="panel" data-sub="">
-        <div class="card list" id="edit-menu"></div>
-        <p class="ver" id="ver"></p>
-      </div>
-
-      <!-- 献立 -->
-      <div class="panel" data-sub="meals" hidden>
-        <button class="back" data-back>‹ 戻る</button>
-        <h2 class="sub-title">🍳 献立</h2>
-        <p class="hint" id="meals-hint">献立で要る数は「1回の量 × 何日分」。品目の「置いておきたい数」とくらべて、大きい方を家に置いておきます（足し算はしません）。</p>
-        <div id="edit-meals" class="stack-0"></div>
-      </div>
-
-      <!-- 品目（冷凍ご飯の数も） -->
-      <div class="panel" data-sub="items" hidden>
-        <button class="back" data-back>‹ 戻る</button>
-        <h2 class="sub-title">📦 品目</h2>
-        <div id="edit-items"></div>
-        <button class="btn wide" id="item-add">＋ 品目を足す</button>
-      </div>
-
-      <!-- 売り場 -->
-      <div class="panel" data-sub="aisles" hidden>
-        <button class="back" data-back>‹ 戻る</button>
-        <h2 class="sub-title">🏪 売り場</h2>
-        <p class="hint">買い物リストに出る順番です。いつも行くスーパーの回る順にしておくと便利です。名前を押すと、名前を変えたり消したりできます。</p>
-        <ol class="aisles" id="edit-aisles"></ol>
-        <button class="btn wide" id="aisle-add">＋ 売り場を足す</button>
-      </div>
-
-      <!-- 控え -->
-      <div class="panel" data-sub="backup" hidden>
-        <button class="back" data-back>‹ 戻る</button>
-        <h2 class="sub-title">💾 控え</h2>
-        <p class="hint">データはこの iPhone の中だけにあります。ときどき控えをコピーして、メモアプリに貼っておくと安心です。</p>
-        <div class="card stack">
-          <button class="btn wide" id="backup-copy">控えをコピー</button>
-          <label for="backup-text" class="lbl">控えから戻す（貼り付けてから押す）</label>
-          <textarea id="backup-text" rows="3" placeholder="ここに控えを貼り付け"></textarea>
-          <button class="btn wide" id="backup-restore">控えから戻す</button>
-        </div>
-      </div>
-    </section>
+    <section class="scene" id="scene"><svg class="handle" viewBox="0 0 208 64" aria-hidden="true"><path d="M8 64 V40 Q8 6 104 6 Q200 6 200 40 V64" fill="none" stroke="#3a2418" stroke-width="12"/><path d="M8 64 V40 Q8 6 104 6 Q200 6 200 40 V64" fill="none" stroke="#f1d3b2" stroke-width="6"/></svg><span class="peek" id="peek" data-roco></span><p class="bubble" id="bubble" aria-live="polite"></p>
+      <div class="bag" id="bag">
+        <div class="hem"></div><div id="bag-list"></div></div></section>
+    <section id="rest"></section>
   </main>
-
-  <button class="shop-bar" id="shop-bar" hidden></button>
-
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-view="shop" aria-selected="true"><span class="ti">🛒</span>買い物<span class="badge" id="shop-badge"></span></button>
-    <button class="tab" role="tab" data-view="home" aria-selected="false"><span class="ti">🏠</span>おうち</button>
-    <button class="tab" role="tab" data-view="edit" aria-selected="false"><span class="ti">✏️</span>直す</button>
-  </nav>
-
-  <div class="ask" id="ask" hidden role="dialog" aria-modal="true"></div>
+  <div class="dock" id="dock"><button class="btn" id="open-add"></button><button class="btn primary" id="finish" hidden></button></div>
   <div class="overlay" id="overlay" hidden></div>
   <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
-  <div class="toast" id="toast" hidden><span data-roco="face"></span><span id="toast-text"></span><button class="toast-btn" id="toast-undo" hidden>元に戻す</button></div>
 </div>
 
 <script>
-const VERSION = '1.3.0';
-
-// ロコの顔のドット絵（メモ箱のアイコンから、右下の印を除いたもの）
+const VERSION = '2.0.0';
+const $ = id => document.getElementById(id);
+// ロコの顔のドット絵
 const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
   const P = {o:'#3a2418',b:'#c98f5a',r:'#D97757',p:'#ef8f8f',e:'#2a1c14',w:'#ffffff',m:'#f1d3b2',n:'#8a5a3a'};
   const rows = [
@@ -424,907 +223,371 @@ const MEALS = [['朝', '朝ごはん'], ['昼', '昼ごはん']];
 const MEAL_ICON = {朝:'🍳', 昼:'🥪', 晩:'🌙'};
 const UNSET = '未設定';
 // 画面ごとの名前と目印の色（iPhone の時計の欄の色もこれに合わせる）
-const VIEWS = {shop:['🛒 買い物', '#a8561f'], home:['🏠 おうち', '#2b7f8f'], edit:['✏️ 直す', '#5f6670']};
 
-// ---- 最初に入れておくデータ（数はみんな 0 から。献立は入れない） ----
-function firstData() {
-  const it = (name, place, aisle, unit, target, perBag, onDay) => ({name, place, aisle, unit, have:0, target, perBag, ...(onDay ? {onDay:true} : {})});
-  return {
-    aisles: ['野菜・果物','肉','魚','卵・乳製品','米・パン・麺','冷凍','缶詰・乾物','調味料','日用品',UNSET],
-    targetBags: 4,
-    riceTarget: 6,
-    bags: [],
-    rice: [],
-    checked: [],
-    pinned: [],
-    items: [
-      it('鶏もも肉', '冷蔵', '肉', '枚', 0, 0.5),
-      it('玉ねぎ', '常温', '野菜・果物', '個', 0, 0.25),
-      it('にんじん', '冷蔵', '野菜・果物', '本', 0, 0.25),
-      it('しめじ', '冷蔵', '野菜・果物', '袋', 0, 0.25),
-      it('冷凍ブロッコリー', '冷凍', '冷凍', '袋', 0, 0.25),
-      it('ジャガイモ', '常温', '野菜・果物', '個', 0, 1, true),
-      it('卵', '冷蔵', '卵・乳製品', 'パック', 1, 0),
-      it('お米', '常温', '米・パン・麺', '袋', 1, 0),
-      it('コンソメ', '常温', '調味料', '箱', 1, 0),
-      it('めんつゆ', '冷蔵', '調味料', '本', 1, 0),
-      it('鶏ガラの素', '常温', '調味料', '袋', 1, 0),
-      it('味噌', '冷蔵', '調味料', '個', 1, 0),
-      it('洗濯洗剤', '日用品', '日用品', '本', 2, 0),
-      it('食器用洗剤', '日用品', '日用品', '本', 1, 0),
-      it('ティッシュ', '日用品', '日用品', '箱', 1, 0),
-    ],
-  };
-}
-
-// ---- 保存（この iPhone の中だけ） ----
-// 品目の id は読むたびに振り直す。チェック・今回買う分・献立の材料は「何番目の品目か」で保存する
-// 品目の last は前回買った数。古いデータの pack（1パック何個入り）は読み飛ばす
-// look は見て決める品目（数を数えない）、want は［そろそろ買う］を押した印。古いデータの trackOpen（使いかけを数える）は look にする
-const KEY = 'ouchi-chou';
-let S, nextId = 1;
-let hidden = [];   // ✕ で消した知らせ（保存しない。開き直すとまた出る）
-function fromData(d) {
-  nextId = 1;
-  const base = firstData();
-  const aisles = Array.isArray(d.aisles) && d.aisles.length ? [...d.aisles] : base.aisles;
-  const unset = d.unset && aisles.includes(d.unset) ? d.unset : UNSET;
-  if (!aisles.includes(unset)) aisles.push(unset);   // 古いデータには「未設定」が無い
-  const items = (Array.isArray(d.items) ? d.items : []).map(({pack, trackOpen, opened, ...r}) => ({...r, id:nextId++, have:+r.have || 0, target:+r.target || 0,
-    perBag:+r.perBag || 0, last:Math.max(0, Math.round(+r.last || 0)), look:!!(r.look || trackOpen), want:!!r.want}));
-  const byIndex = list => new Set((Array.isArray(list) ? list : []).map(k => ids[k]).filter(Boolean));
-  const ids = items.map(i => i.id);
-  const meals = MEALS.map(([key, name]) => {
-    const m = (Array.isArray(d.meals) ? d.meals : []).find(x => x && x.key === key) || {};
-    const parts = (Array.isArray(m.parts) ? m.parts : []).map(p => ({ref:p.ref === 'rice' ? 'rice' : ids[p.ref], per:Math.max(0, +p.per || 0)}))
-      .filter(p => p.ref !== undefined);
-    return {key, name, days:Math.max(1, Math.round(+m.days || 3)), last:m.last || null, parts};
-  });
-  // 古いデータの「量を決めない」材料（量が 0）は、品目を見て決めるにする（ほかで量を数えている物は除く）
-  const counted = new Set([...items.filter(i => i.perBag).map(i => i.id), ...meals.flatMap(m => m.parts.filter(p => p.per).map(p => p.ref))]);
-  meals.forEach(m => m.parts.forEach(p => { const it = items.find(i => i.id === p.ref); if (it && !p.per && !counted.has(it.id)) it.look = true; }));
-  const skip = d.skip && Array.isArray(d.skip[todayStr()]) ? {[todayStr()]: d.skip[todayStr()]} : {};
-  return {
-    aisles, unset,
-    icons: d.icons && typeof d.icons === 'object' ? d.icons : {},
-    targetBags: Math.max(1, +d.targetBags || base.targetBags),
-    riceTarget: Math.max(1, +d.riceTarget || base.riceTarget),
-    bags: Array.isArray(d.bags) ? d.bags : [],
-    rice: Array.isArray(d.rice) ? d.rice : [],
-    checked: byIndex(d.checked),
-    pinned: byIndex(d.pinned),
-    items, meals,
-    dinnerLast: d.dinnerLast || null,
-    skip,
-  };
-}
-function toData() {
-  const idx = id => S.items.findIndex(i => i.id === id);
-  const byIndex = set => S.items.filter(i => set.has(i.id)).map(i => S.items.indexOf(i));
-  return {v:3, aisles:S.aisles, unset:S.unset, icons:S.icons, targetBags:S.targetBags, riceTarget:S.riceTarget, bags:S.bags, rice:S.rice,
-    checked:byIndex(S.checked), pinned:byIndex(S.pinned),
-    items:S.items.map(({id, ...r}) => r),
-    meals:S.meals.map(m => ({key:m.key, days:m.days, last:m.last, parts:m.parts.map(p => ({ref:p.ref === 'rice' ? 'rice' : idx(p.ref), per:p.per}))})),
-    dinnerLast:S.dinnerLast, skip:S.skip};
-}
-function load() {
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  const first = !d;
-  S = fromData(d || firstData());
-  return first;
-}
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(toData())); }
-  catch (e) { toast('保存できませんでした。控えをコピーしておいてください'); }
-}
-
-// ---- 日付 ----
-const pad = n => String(n).padStart(2, '0');
-const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
-const nowStr = () => { const t = new Date(); return `${todayStr()}T${pad(t.getHours())}:${pad(t.getMinutes())}`; };
-const mins = () => { const t = new Date(); return t.getHours() * 60 + t.getMinutes(); };
-const days = d => Math.round((new Date(todayStr() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000);
-const md = d => { const t = new Date(d + 'T12:00:00'); return `${t.getMonth() + 1}月${t.getDate()}日`; };
-
-// ---- 数の書き方 ----
-const fmt = n => (Math.round(n * 100) / 100).toString();
-const fmtPer = p => { for (const d of [1,2,3,4]) { const n = Math.round(p * d); if (n && Math.abs(p * d - n) < 0.01) return d === 1 ? String(n) : `${n}/${d}`; } return fmt(p); };
-// 家にある数：整数と分数で（例：2/3、1と1/2）
-const fmtAmt = n => { const w = Math.floor(n + 1e-9), f = n - w; if (f < 0.01) return String(w); const fr = fmtPer(f); return w ? `${w}と${fr}` : fr; };
-const round2 = n => Math.round(n * 100) / 100;
-const parsePer = s => { s = String(s).trim().replace('／', '/'); const m = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)$/); return m ? +m[1] / +m[2] : +s; };
-
-// ---- 計算 ----
-const meal = key => S.meals.find(m => m.key === key);
-const makeCount = () => Math.max(0, S.targetBags - S.bags.length);
-// 袋のために要る量（ジャガイモは当日に入れるので、残っている袋の分も入れる）
-const bagNeed = it => !it.perBag ? 0 : it.perBag * (it.onDay ? S.bags.length + makeCount() : makeCount());
-// 献立のために要る量（1回の量 × 何日分）
-const mealPer = (it, m) => m.parts.filter(p => p.ref === it.id).reduce((a, p) => a + p.per, 0);
-const mealNeed = it => S.meals.reduce((a, m) => a + mealPer(it, m) * m.days, 0);
-// 何のために要るかの印：[絵文字, 置いておく量, 1回の量]
-const uses = it => [...S.meals.filter(m => mealPer(it, m)).map(m => [MEAL_ICON[m.key], mealPer(it, m) * m.days, mealPer(it, m)]),
-  ...(bagNeed(it) ? [[MEAL_ICON.晩, bagNeed(it), it.perBag]] : [])];
-// 要る数：置いておきたい数と、献立・袋で要る数の大きい方（足し算にしない）
-const needAmt = it => Math.max(it.target, bagNeed(it) + mealNeed(it));
-// 足りない数（品目の単位で）。買い物リストには、足りない物を出す（買う数は出さない）
-const needCount = it => { const x = needAmt(it) - it.have; return x > 1e-9 ? x : 0; };
-// 見て決める品目は、［そろそろ買う］を押したときだけ出す
-const toBuy = it => it.look ? it.want : needCount(it) > 0;
-const dinnerParts = () => S.items.filter(i => i.perBag);
-const partName = p => p.ref === 'rice' ? '冷凍ご飯' : (S.items.find(i => i.id === p.ref) || {}).name || '';
-const partUnit = p => p.ref === 'rice' ? '個' : (S.items.find(i => i.id === p.ref) || {}).unit || '';
-
-// ---- 表示 ----
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const aIcon = a => S.icons[a] || AISLE_ICON[a] || '🏷️';
-const placeIcon = x => (PLACES.find(p => p.id === x) || {}).icon || '';
-const opt = (list, cur, icon = () => '') => list.map(x => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${icon(x)} ${esc(x)}</option>`).join('');
-
-function renderNotices() {
-  const out = [];
-  const n = S.bags.length, mk = makeCount();
-  if (n <= 1) out.push({k:'info', id:`fewBags:${n}`, t:`🧊 冷凍の袋があと${n}つ。${mk}袋作る材料を、買い物リストに出しています`, go:'shop'});
-  const oldBags = S.bags.filter(d => days(d) >= 21);
-  if (oldBags.length) out.push({k:'warn', id:`oldBag:${oldBags[0]}`, t:`⚠️ ${md(oldBags[0])}に作った袋が${oldBags.length}つ、3週間たちました。早めに食べよう`});
-  if (S.rice.length <= S.riceTarget / 2) out.push({k:'info', id:`fewRice:${S.rice.length}`, t:`🍚 冷凍ご飯があと${S.rice.length}個。そろそろ炊こう`});
-  const oldRice = S.rice.filter(d => days(d) >= 30);
-  if (oldRice.length) out.push({k:'warn', id:`oldRice:${oldRice[0]}`, t:`⚠️ ${md(oldRice[0])}に炊いた冷凍ご飯が${oldRice.length}個、1か月たちました。早めに食べよう`});
-  $('notices').innerHTML = out.filter(o => !hidden.includes(o.id)).map(o =>
-    `<div class="notice ${o.k}"><span class="notice-t"${o.go ? ` data-go="${o.go}" role="button" tabindex="0"` : ''}>${esc(o.t)}${o.go ? '<span class="go">›</span>' : ''}</span>
-      <button class="notice-x" data-hide="${o.id}" aria-label="この知らせを消す">✕</button></div>`).join('');
-}
-
-function stepper(key, val) {
-  return `<div class="stepper">
-    <button class="step" data-step="${key}" data-d="-1" aria-label="減らす">－</button>
-    <span class="num">${val}</span>
-    <button class="step" data-step="${key}" data-d="1" aria-label="増やす">＋</button>
-  </div>`;
-}
-
-function renderHome() {
-  // 材料が入っているご飯だけ、「食べた」ボタンを出す
-  const eats = [...S.meals.filter(m => m.parts.length), ...(dinnerParts().length ? [{key:'晩', name:'晩ごはん'}] : [])];
-  $('meal-acts').innerHTML = eats.length ? `<div class="actions">${eats.map(m =>
-    `<button class="btn" data-eat="${m.key}">${MEAL_ICON[m.key]} ${m.name}食べた</button>`).join('')}</div>` : '';
-  // 置き場所ごとの3列のタイル。名前を押すと小窓
-  let h = '';
-  PLACES.forEach((p, pk) => {
-    const tiles = [];
-    if (p.id === '冷凍') {
-      tiles.push(tile('<span class="t-name">冷凍の袋</span>', S.bags.length, '袋', '', 'bags'));
-      tiles.push(tile('<span class="t-name">冷凍ご飯</span>', S.rice.length, '個', '', 'rice'));
-    }
-    S.items.filter(i => i.place === p.id).forEach(i => {
-      const name = `<button class="t-name" data-info="${i.id}">${esc(i.name)}</button>${toBuy(i) ? '<span class="t-buy" aria-label="買う物">🛒</span>' : ''}`;
-      // 見て決める物：数の代わりに［そろそろ買う］
-      if (i.look) tiles.push(`<div class="tile">${name}<span class="t-look">👀 見て決める</span>
-        <button class="t-want${i.want ? ' on' : ''}" data-want="${i.id}" aria-pressed="${i.want}">${i.want ? '🛒 買う' : 'そろそろ買う'}</button></div>`);
-      else tiles.push(tile(name, fmtAmt(i.have), i.unit, '', 'i' + i.id));
-    });
-    if (!tiles.length) return;
-    h += `<h2 class="place-h" id="place-${pk}">${p.icon} ${p.id}</h2><div class="tiles">${tiles.join('')}</div>`;
-  });
-  $('home-list').innerHTML = h;
-  $('home-jump').innerHTML = PLACES.map((p, pk) => `<button class="btn small" data-jump="${pk}">${p.icon} ${p.id}</button>`).join('');
-
-  function tile(name, num, unit, tag, key) {
-    return `<div class="tile">${name}<div class="t-num">${esc(num)}<small>${esc(unit)}</small></div>${tag}
-      <div class="t-step"><button class="step" data-step="${key}" data-d="-1" aria-label="減らす">－</button><button class="step" data-step="${key}" data-d="1" aria-label="増やす">＋</button></div></div>`;
-  }
-}
-
-function renderShop() {
-  const need = S.items.filter(toBuy);
-  // 数が足りて買わなくなった品目は、チェックと今回買う分から外しておく
-  [S.checked, S.pinned].forEach(set => set.forEach(id => { if (!need.some(i => i.id === id)) set.delete(id); }));
-  const order = i => { const k = S.aisles.indexOf(i.aisle); return k < 0 ? S.aisles.length : k; };
-  const pinned = need.filter(i => S.pinned.has(i.id)).sort((a, b) => order(a) - order(b));
-  const rest = need.filter(i => !S.pinned.has(i.id));
-  const open = rest.filter(i => !S.checked.has(i.id)), done = rest.filter(i => S.checked.has(i.id));
-  const left = need.filter(i => !S.checked.has(i.id)).length;
-  $('shop-badge').textContent = left || '';
-  $('shop-badge').hidden = !left;
-  renderBar();
-  if (!need.length) {
-    $('shop-list').innerHTML = `<div class="empty"><span class="big-roco">${ROCO}</span><p>買う物はありません</p></div>`;
-    return;
-  }
-  // いちばん上に「今回買う分」の枠。空なら一言だけ
-  let h = '';
-  if (pinned.length) {
-    const got = pinned.filter(i => S.checked.has(i.id)).length;
-    h += `<section class="pin-box"><h2 class="pin-h">📌 今回買う分<span class="pin-n">${got} / ${pinned.length}</span></h2>${pinned.map(i => shopRow(i, true)).join('')}</section>`;
-  } else h += '<p class="hint pin-hint">行の 📌 を押すと、上の「今回買う分」に入ります</p>';
-  const aisles = [...S.aisles, ...new Set(open.map(i => i.aisle).filter(a => !S.aisles.includes(a)))];
-  aisles.forEach(a => {
-    const list = open.filter(i => i.aisle === a);
-    if (!list.length) return;
-    h += `<h2 class="band">${aIcon(a)} ${esc(a)}</h2><div class="slist">${list.map(i => shopRow(i, false)).join('')}</div>`;
-  });
-  if (done.length) h += `<h2 class="band dim">✓ かごに入れた（${done.length}）</h2><div class="slist">${done.map(i => shopRow(i, false)).join('')}</div>`;
-  $('shop-list').innerHTML = h;
-
-  // 名前と「家に 0個」だけ（枠の中は売り場の絵文字も）。買う数は出さない。見て決める物は「👀 見て決める」
-  function shopRow(i, inPin) {
-    const on = S.checked.has(i.id), pin = S.pinned.has(i.id);
-    return `<div class="srow${on ? ' on' : ''}">
-      <button class="s-check" data-check="${i.id}" aria-pressed="${on}"><span class="circle">${on ? '✓' : ''}</span>
-        <span class="nm"><span class="name">${esc(i.name)}</span><span class="sub">${inPin ? aIcon(i.aisle) + ' ' : ''}${i.look ? '👀 見て決める' : esc('家に ' + fmtAmt(i.have) + i.unit)}</span></span></button>
-      <button class="pin${pin ? ' on' : ''}" data-pin="${i.id}" aria-label="${pin ? '今回買う分から外す' : '今回買う分に入れる'}" aria-pressed="${pin}">📌</button></div>`;
-  }
-}
-// 1つでもチェックすると、買い物の画面のときだけ「買い物おわり」の帯を出す
-function renderBar() {
-  const n = S.checked.size, on = n > 0 && $('app').dataset.view === 'shop';
-  $('shop-bar').hidden = !on;
-  $('app').classList.toggle('has-bar', on);
-  $('shop-bar').innerHTML = `<span>🛒 買い物おわり</span><span class="bar-n">${n}品</span><span aria-hidden="true">›</span>`;
-}
-
-function renderEdit() {
-  // 入口：中身の一言を添える
-  const useMeals = [...S.meals.filter(m => m.parts.length).map(m => MEAL_ICON[m.key]), MEAL_ICON.晩].join(' ');
-  $('edit-menu').innerHTML = [
-    ['meals', '🍳', '献立', `${useMeals}・材料と量・何日分`],
-    ['items', '📦', '品目', `${S.items.length}品・冷凍ご飯の数`],
-    ['aisles', '🏪', '売り場', `${S.aisles.length}か所・回る順番`],
-    ['backup', '💾', '控え', 'コピー・戻す'],
-  ].map(([k, e, n, s]) => `<button class="row go-sub" data-sub-go="${k}"><span class="menu-ic">${e}</span>
-    <span class="nm"><span class="name">${n}</span><span class="sub">${esc(s)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('');
-
-  // 献立：ご飯ごとに畳める。開いているかは覚えておく
-  $('edit-meals').innerHTML = S.meals.map(m =>
-    `<details class="meal" data-meal="${m.key}"${openMeals.has(m.key) ? ' open' : ''}>
-      <summary><span>${MEAL_ICON[m.key]} ${m.name}</span><span class="cnt">${m.parts.length ? `材料 ${m.parts.length}` : '空'}</span><span class="chev" aria-hidden="true">›</span></summary>
-      <div class="meal-in">
-        ${m.parts.length ? `<div class="card">${m.parts.map((p, k) =>
-          `<div class="row"><div class="nm"><span class="name">${esc(partName(p))}</span>
-            <span class="sub">${(S.items.find(i => i.id === p.ref) || {}).look ? '👀 見て決める' : p.per ? esc(`1回に ${fmtAmt(p.per)}${partUnit(p)}`) : 'この献立では量を数えない'}</span></div>
-            <button class="btn small" data-part="${m.key}:${k}">直す</button></div>`).join('')}</div>`
-          : '<p class="hint">まだ材料がありません。足すと、おうちに「食べた」ボタンが出ます。</p>'}
-        <div class="card"><div class="row"><div class="nm"><span class="name">何日分を置いておく</span></div>${stepper('mDays:' + m.key, m.days + '日')}</div></div>
-        <button class="btn wide" data-part="${m.key}:-1">＋ 材料を足す</button>
-      </div></details>`).join('') + dinnerHtml();
-
-  // 品目：冷凍のかたまりの先頭に、冷凍ご飯の置いておきたい数
-  let h = '';
-  PLACES.forEach(p => {
-    const list = S.items.filter(i => i.place === p.id);
-    if (!list.length && p.id !== '冷凍') return;
-    const rice = p.id === '冷凍' ? `<div class="row"><div class="nm"><span class="name">冷凍ご飯</span><span class="sub">置いておきたい数</span></div>${stepper('tRice', S.riceTarget + '個')}</div>` : '';
-    h += `<h3>${p.icon} ${p.id}</h3><div class="card list">` + rice + list.map(i =>
-      `<div class="row"><div class="nm"><span class="name">${esc(i.name)}</span>
-        <span class="sub">${esc(`${aIcon(i.aisle)} ${i.aisle}・${i.look ? '👀 見て決める' : `置いておきたい ${i.target}${i.unit}`}`)}${i.look ? '' : uses(i).map(([e, n, per]) =>
-          `<span class="rtag">${e} ${esc(fmtAmt(per) + i.unit)}</span>`).join('')}</span></div>
-        <button class="btn small" data-edit="${i.id}">直す</button></div>`).join('') + '</div>';
-  });
-  $('edit-items').innerHTML = h;
-
-  $('edit-aisles').innerHTML = S.aisles.map((a, k) =>
-    `<li class="aisle"><button class="aisle-name" data-aisle="${k}">${aIcon(a)} ${esc(a)}</button>
-      <span class="mv"><button class="btn small" data-mv="${k}" data-d="-1" aria-label="上へ" ${k === 0 ? 'disabled' : ''}>↑</button>
-      <button class="btn small" data-mv="${k}" data-d="1" aria-label="下へ" ${k === S.aisles.length - 1 ? 'disabled' : ''}>↓</button></span></li>`).join('');
-}
-
-// 晩ごはん：冷凍の袋。材料は品目の「1袋に入れる量」
-function dinnerHtml() {
-  const list = dinnerParts();
-  return `<details class="meal" data-meal="晩"${openMeals.has('晩') ? ' open' : ''}>
-    <summary><span>🌙 晩ごはん（冷凍の袋）</span><span class="cnt">${list.length ? `材料 ${list.length}` : '空'}</span><span class="chev" aria-hidden="true">›</span></summary>
-    <div class="meal-in">
-      ${list.length ? `<div class="card">${list.map((i, k) =>
-        `<div class="row"><div class="nm"><span class="name">${esc(i.name)}</span>
-          <span class="sub">${esc(`1袋に ${fmtAmt(i.perBag)}${i.unit}${i.onDay ? '（食べる日に入れる）' : ''}`)}</span></div>
-          <button class="btn small" data-part="晩:${k}">直す</button></div>`).join('')}</div>` : '<p class="hint">まだ材料がありません。</p>'}
-      <div class="card"><div class="row"><div class="nm"><span class="name">置いておきたい袋の数</span></div>${stepper('tBags', S.targetBags + '袋')}</div></div>
-      <button class="btn wide" data-part="晩:-1">＋ 材料を足す</button>
-    </div></details>`;
-}
-
-const openMeals = new Set(['朝']);
-document.addEventListener('toggle', e => {
-  const d = e.target.closest && e.target.closest('details[data-meal]'); if (!d) return;
-  d.open ? openMeals.add(d.dataset.meal) : openMeals.delete(d.dataset.meal);
-}, true);
-
-// 変えたら、必ず保存してから全部描き直す
-function renderAll() { save(); renderNotices(); renderHome(); renderShop(); renderEdit(); }
-
-// ---- タブ ----
-function showView(v) {
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === v));
-  ['home','shop','edit'].forEach(x => $('view-' + x).hidden = x !== v);
-  $('app').dataset.view = v;
-  $('view-title').textContent = VIEWS[v][0];
-  $('theme-color').content = VIEWS[v][1];
-  $('body').scrollTop = 0;
-  renderBar();
-}
-// 直すの中：入口（''）か、その中身の画面を出す
-function openSub(k) {
-  document.querySelectorAll('#view-edit .panel').forEach(s => {
-    const on = s.dataset.sub === k;
-    if (on && s.hidden) { s.hidden = false; s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
-    else if (!on) s.hidden = true;
-  });
-  $('body').scrollTop = 0;
-}
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { showView(t.dataset.view); if (t.dataset.view === 'edit') openSub(''); }));
-$('view-edit').addEventListener('click', e => {
-  const o = e.target.closest('[data-sub-go]'); if (o) openSub(o.dataset.subGo);
-  if (e.target.closest('[data-back]')) openSub('');
-});
-$('notices').addEventListener('click', e => {
-  const x = e.target.closest('[data-hide]');
-  if (x) {
-    const id = x.dataset.hide; hidden.push(id); renderNotices();
-    toast('知らせを消しました', () => { hidden = hidden.filter(h => h !== id); renderNotices(); toast('元に戻しました'); });
-    return;
-  }
-  const n = e.target.closest('[data-go]'); if (n) showView(n.dataset.go);
-});
-
-// ---- 数を変える ----
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-step]');
-  if (!b) return;
-  const k = b.dataset.step, d = +b.dataset.d;
-  if (k === 'bags') { if (d > 0) S.bags.push(todayStr()); else S.bags.shift(); }
-  else if (k === 'rice') { if (d > 0) S.rice.push(todayStr()); else S.rice.shift(); }
-  else if (k === 'tBags') S.targetBags = Math.max(1, S.targetBags + d);
-  else if (k === 'tRice') S.riceTarget = Math.max(1, S.riceTarget + d);
-  else if (k.startsWith('mDays:')) { const m = meal(k.slice(6)); m.days = Math.max(1, m.days + d); }
-  else { const it = S.items.find(i => 'i' + i.id === k); if (it) it.have = Math.max(0, round2(it.have + d)); }
-  renderAll();
-});
-
-// ---- おうち：置き場所へ飛ぶ・品目の小窓・そろそろ買う ----
-$('home-jump').addEventListener('click', e => {
-  const b = e.target.closest('[data-jump]'); if (!b) return;
-  // 中身の欄だけを動かす。上に貼りついたボタンの分だけ下げる
-  const box = $('body'), el = $('place-' + b.dataset.jump); if (!el) return;
-  box.scrollTo({top:box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - $('home-jump').offsetHeight, behavior:'smooth'});
-});
-$('home-list').addEventListener('click', e => {
-  const n = e.target.closest('[data-info]'); if (n) { infoForm(S.items.find(i => i.id === +n.dataset.info)); return; }
-  const w = e.target.closest('[data-want]'); if (w) toggleWant(S.items.find(i => i.id === +w.dataset.want));
-});
-// 見て決める品目の［そろそろ買う］。もう一度押すと取り消す
-function toggleWant(it) {
-  if (!it) return;
-  it.want = !it.want;
-  if (!it.want) { S.checked.delete(it.id); S.pinned.delete(it.id); }
-  renderAll();
-  toast(it.want ? `「${it.name}」を買い物リストに出しました` : `「${it.name}」を買い物リストから外しました`);
-}
-// 要る数の内訳：[印と名前, 中身, 量]。献立・袋の分と、置いておきたい数
-function needLines(it) {
-  const u = it.unit, lines = [];
-  S.meals.forEach(m => { const per = mealPer(it, m); if (per) lines.push([`${MEAL_ICON[m.key]} ${m.name}`, `1回に ${fmtAmt(per)}${u} × ${m.days}日分`, per * m.days]); });
-  if (it.perBag) {
-    // 食べる日に入れる物は、今ある袋の分も要る
-    const n = it.onDay ? `（今ある${S.bags.length}袋＋あと${makeCount()}袋）` : `あと${makeCount()}袋作る`;
-    lines.push([`${MEAL_ICON.晩} 晩ごはんの袋`, `1袋に ${fmtAmt(it.perBag)}${u} × ${n}`, bagNeed(it)]);
-  }
-  return lines;
-}
-// 品目の小窓：家にある数・要る数の内訳・買い物リストに出ているか
-function infoForm(it) {
-  if (!it) return;
-  const used = [...S.meals.filter(m => m.parts.some(p => p.ref === it.id)).map(m => {
-      const per = mealPer(it, m); return `${MEAL_ICON[m.key]} ${m.name}${per && !it.look ? ` 1回に ${fmtAmt(per)}${it.unit}` : ''}`; }),
-    ...(it.perBag ? [`${MEAL_ICON.晩} 晩ごはん 1袋に ${fmtAmt(it.perBag)}${it.unit}`] : [])];
-  const amt = x => esc(fmtAmt(x) + it.unit);
-  let body;
-  if (it.look) {
-    body = `<div class="row"><div class="nm"><span class="name">👀 見て決める</span><span class="sub">数は数えません。減ってきたら［そろそろ買う］</span></div></div>
-      ${used.length ? `<div class="row"><div class="nm"><span class="name">使う献立</span><span class="sub">${used.map(t => `<span class="rtag">${esc(t)}</span>`).join('')}</span></div></div>` : ''}
-      <div class="row"><div class="nm"><span class="name">${it.want ? '🛒 買い物リストに出ています' : '買い物リストには出ていません'}</span></div></div>`;
-  } else {
-    // 献立・袋の合計と置いておきたい数の、大きい方が要る数
-    const lines = needLines(it), sets = bagNeed(it) + mealNeed(it), useSets = sets >= it.target && sets > 0;
-    const li = (a, b, cls) => `<li${cls ? ' class="pick"' : ''}><span>${a}</span><span>${b}</span></li>`;
-    const list = [
-      ...lines.map(([n, d, v]) => li(`${esc(n)}<small>${esc(d)}</small>`, amt(v), useSets && lines.length === 1)),
-      ...(lines.length > 1 ? [li('献立・袋の合計', amt(sets), useSets)] : []),
-      li('置いておきたい数', amt(it.target), !useSets),
-    ].join('');
-    const short = needCount(it);
-    body = `<div class="row"><div class="nm"><span class="name">家にある数</span></div><span class="qty">${amt(it.have)}</span></div>
-      <div class="need-box"><div class="row"><div class="nm"><span class="name">要る数</span>${lines.length ? '<span class="sub">太字の方（大きい方）を要る数にします</span>' : ''}</div><span class="qty">${amt(needAmt(it))}</span></div>
-      <ul class="need">${list}</ul></div>
-      <div class="row"><div class="nm"><span class="name">${short > 0 ? `🛒 買い物リストに出ています（あと ${amt(short)} 足りない）` : '買い物リストには出ていません'}</span></div></div>`;
-  }
-  openSheet(`<h2>${placeIcon(it.place)} ${esc(it.name)}</h2>
-    <div class="card">${body}</div>
-    <div class="sheet-btns">${it.look ? `<button class="btn" id="i-want">${it.want ? '買うのをやめる' : 'そろそろ買う'}</button>` : ''}<button class="btn" id="i-edit">品目を直す</button><button class="btn primary" data-close>閉じる</button></div>`);
-  if ($('i-want')) $('i-want').onclick = () => { closeSheet(); toggleWant(it); };
-  $('i-edit').onclick = () => itemForm(it);
-}
-
-// ---- 〇ごはん食べた ----
-$('meal-acts').addEventListener('click', e => { const b = e.target.closest('[data-eat]'); if (b) eat(b.dataset.eat); });
-
-// 晩ごはん：冷凍の袋を1つ使い、食べる日に入れる物（ジャガイモ）を引く
-function eatDinner() {
-  // 袋が無い日（外で食べた・ほかの物を食べた）は、食べたことだけ覚えて、数は減らさない
-  if (!S.bags.length) {
-    const last = S.dinnerLast;
-    S.dinnerLast = nowStr(); renderAll();
-    toast('🌙 冷凍の袋が無いので、数は減らさずに覚えました', () => { S.dinnerLast = last; renderAll(); toast('元に戻しました'); });
-    return true;
-  }
-  const before = {have:S.items.map(i => [i, i.have]), bags:[...S.bags], last:S.dinnerLast};
-  S.bags.sort();
-  S.bags.shift();
-  S.items.forEach(i => { if (i.onDay && i.perBag && !i.look) i.have = Math.max(0, round2(i.have - i.perBag)); });
-  S.dinnerLast = nowStr();
-  renderAll();
-  toast('🌙 晩ごはんの分を減らしました（袋 −1）', () => {
-    before.have.forEach(([i, v]) => i.have = v); S.bags = before.bags; S.dinnerLast = before.last;
-    renderAll(); toast('元に戻しました');
-  });
-  return true;
-}
-
-// 朝・昼：材料をまとめて1回分減らす（冷凍ご飯は rice から）
-function eat(key) {
-  if (key === '晩') return eatDinner();
-  const m = meal(key);
-  const before = {have:S.items.map(i => [i, i.have]), rice:[...S.rice], last:m.last};
-  S.rice.sort();
-  m.parts.forEach(p => {
-    if (!p.per) return;
-    if (p.ref === 'rice') { for (let k = 0; k < p.per; k++) S.rice.shift(); return; }
-    const it = S.items.find(i => i.id === p.ref); if (!it || it.look) return;   // 見て決める物は数えない
-    const v = round2(it.have - p.per);
-    it.have = v < 0.05 ? 0 : v;   // 1/3 を3回引いた端数は 0 にする
-  });
-  m.last = nowStr();
-  renderAll();
-  toast(`${MEAL_ICON[m.key]} ${m.name}の分を減らしました`, () => {
-    before.have.forEach(([i, v]) => i.have = v); S.rice = before.rice; m.last = before.last;
-    renderAll(); toast('元に戻しました');
-  });
-  return true;
-}
-
-// ---- 開いたときの「ごはん食べた？」 ----
-const lastOf = key => key === '晩' ? S.dinnerLast : meal(key).last;
-const doneToday = key => (lastOf(key) || '').startsWith(todayStr()) || (S.skip[todayStr()] || []).includes(key);
-// 朝は 6:30〜9:00、晩は 19:00〜24:00。夜は、まだの朝の分も一緒に聞く
-function askKeys() {
-  const t = mins(), night = t >= 19 * 60, morning = t >= 6 * 60 + 30 && t < 9 * 60;
-  const keys = [];
-  if (meal('朝').parts.length && !doneToday('朝') && (morning || night)) keys.push('朝');
-  if (dinnerParts().length && !doneToday('晩') && night) keys.push('晩');
-  return keys;
-}
-// チェックが残ったまま開いたら「買った数、入れる？」。食べた？と同じ時は1つの画面にまとめる
-let buyLater = false;   // あとで を押したら、開き直すまで聞かない
-function openAsk() {
-  const keys = askKeys(), buy = S.checked.size > 0 && !buyLater;
-  if (!keys.length && !buy) { closeAsk(); return; }
-  const night = mins() >= 19 * 60;
-  const hi = buy ? (keys.length ? 'おかえり。ごはん、食べた？' : 'おかえり。買った数、入れる？')
-    : night ? 'おつかれさま。ごはん、食べた？' : 'おはよう。朝ごはん、食べた？';
-  $('ask').innerHTML = `<div class="ask-in">
-    <span class="ask-roco">${ROCO}</span>
-    <p class="ask-hi">${hi}</p>
-    ${buy ? `<div class="ask-card"><p class="hint">🛒 チェックした物が ${S.checked.size}品 残っています</p>
-      <button class="btn primary big" id="ask-buy">買った数を入れる</button></div>` : ''}
-    ${keys.map(k => `<div class="ask-card">
-      ${k === '朝' && night ? '<p class="hint">朝の分が、まだ押されていません</p>' : ''}
-      <button class="btn primary big" data-ask-eat="${k}">${MEAL_ICON[k]} ${k}ごはん食べた</button>
-      <button class="btn small" data-ask-skip="${k}">今日は食べない</button></div>`).join('')}
-    <button class="btn later" id="ask-later">あとで</button></div>`;
-  const el = $('ask');
-  clearTimeout(askT);
-  if (el.hidden || !el.classList.contains('in')) { el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
-}
-let askT;
-function closeAsk() { const el = $('ask'); if (el.hidden) return; el.classList.remove('in'); askT = setTimeout(() => el.hidden = true, 200); }
-$('ask').addEventListener('click', e => {
-  const a = e.target.closest('[data-ask-eat]'), s = e.target.closest('[data-ask-skip]');
-  if (e.target.closest('#ask-buy')) { buyLater = true; closeAsk(); showView('shop'); doneForm(); }
-  else if (a) { if (eat(a.dataset.askEat)) openAsk(); }
-  else if (s) {
-    const k = s.dataset.askSkip, d = todayStr();
-    (S.skip[d] = S.skip[d] || []).push(k); save();
-    toast(`今日の${k}ごはんは、減らしませんでした`, () => { S.skip[d] = (S.skip[d] || []).filter(x => x !== k); save(); toast('元に戻しました'); });
-    openAsk();
-  }
-  else if (e.target.closest('#ask-later')) { buyLater = true; closeAsk(); }
-});
-
-// ---- 買い物 ----
-$('shop-list').addEventListener('click', e => {
-  const p = e.target.closest('[data-pin]');
-  if (p) { const id = +p.dataset.pin; S.pinned.has(id) ? S.pinned.delete(id) : S.pinned.add(id); renderAll(); return; }
-  const b = e.target.closest('[data-check]');
-  if (!b) return;
-  const id = +b.dataset.check;
-  S.checked.has(id) ? S.checked.delete(id) : S.checked.add(id);
-  renderAll();
-  // 今回買う分の最後の1つをチェックしたら、ロコが声をかける
-  if (S.pinned.has(id) && S.checked.has(id) && [...S.pinned].every(x => S.checked.has(x))) gotAll();
-});
-function gotAll() {
-  openSheet(`<div class="got"><span class="ask-roco">${ROCO}</span><h2>今回の分、そろった？</h2>
-    <p>📌 今回買う分を、全部チェックしました。</p></div>
-    <div class="sheet-btns"><button class="btn" data-close>まだ買う</button><button class="btn primary" id="got-ok">買い物おわりへ</button></div>`);
-  $('got-ok').onclick = doneForm;
-}
-$('shop-bar').addEventListener('click', () => doneForm());
-// 買い物おわり：チェックした物だけ並べ、買った数を入れる（最初は前回買った数。初めては1）
-function doneForm() {
-  const list = S.items.filter(i => S.checked.has(i.id));
-  const q = new Map(list.map(i => [i.id, i.last || 1]));
-  // 見て決める物は数を入れない（買ったら［そろそろ買う］が外れるだけ）
-  const draw = () => {
-    $('buy-rows').innerHTML = list.map(i => i.look ? `<div class="row look-row"><div class="nm"><span class="name">${esc(i.name)}</span>
-      <span class="sub">👀 見て決める・数は入れません</span></div><span class="qty">買った</span></div>` : `<div class="row${q.get(i.id) ? '' : ' off'}"><div class="nm"><span class="name">${esc(i.name)}</span>
-      <span class="sub">家に ${esc(fmtAmt(i.have) + i.unit)}${i.last ? '' : '・初めて'}</span></div>
-      <div class="stepper"><button class="step" data-buy-step="${i.id}" data-d="-1" aria-label="減らす">－</button><span class="num">${q.get(i.id)}${esc(i.unit)}</span><button class="step" data-buy-step="${i.id}" data-d="1" aria-label="増やす">＋</button></div></div>`).join('');
-  };
-  openSheet(`<h2>🛒 買い物おわり</h2>
-    <p class="hint">買った数を入れてね。最初の数は、前回買った数です。0 にした物は足しません。</p>
-    ${list.length ? '<div class="card" id="buy-rows"></div>' : '<p class="hint">まだ何もチェックしていません。</p>'}
-    <p class="hint">家で入れるなら、あとででも大丈夫。チェックはそのまま残ります。</p>
-    <div class="sheet-btns"><button class="btn" data-close>あとで</button><button class="btn primary" id="done-ok"${list.length ? '' : ' disabled'}>おうちに足す</button></div>`);
-  if (!list.length) return;
-  draw();
-  $('buy-rows').onclick = e => { const b = e.target.closest('[data-buy-step]'); if (!b) return; const id = +b.dataset.buyStep; q.set(id, Math.max(0, q.get(id) + +b.dataset.d)); draw(); };
-  $('done-ok').onclick = () => {
-    const before = {items:S.items.map(i => [i, i.have, i.last, i.want]), checked:new Set(S.checked), pinned:new Set(S.pinned)};
-    let n = 0;
-    list.forEach(i => {
-      if (i.look) { i.want = false; n++; return; }
-      const v = q.get(i.id); if (v) { i.have = round2(i.have + v); i.last = v; n++; }
-    });
-    S.checked.clear(); S.pinned.clear();
-    closeSheet(); renderAll();
-    toast(`${n}品をおうちに足しました`, () => {
-      before.items.forEach(([i, h, l, w]) => { i.have = h; i.last = l; i.want = w; }); S.checked = before.checked; S.pinned = before.pinned;
-      renderAll(); toast('元に戻しました');
-    });
-  };
-}
-
-// ---- 袋・ご飯 ----
-$('act-make').addEventListener('click', () => {
-  let n = Math.max(1, makeCount());
-  const draw = () => {
-    const use = S.items.filter(i => i.perBag && !i.onDay && !i.look);
-    $('make-n').textContent = n + '袋';
-    $('make-use').innerHTML = use.map(i => `<li><span>${esc(i.name)}</span><span>${esc(fmtAmt(i.perBag * n) + i.unit)}</span></li>`).join('');
-  };
-  openSheet(`<h2>🧊 袋を作った</h2>
-    <div class="row"><div class="nm"><span class="name">作った袋の数</span></div>
-      <div class="stepper"><button class="step" id="mk-m" aria-label="減らす">－</button><span class="num" id="make-n"></span><button class="step" id="mk-p" aria-label="増やす">＋</button></div></div>
-    <p class="hint">この分を「おうち」から引きます（食べる日に入れる物は、食べた日に引きます）</p>
-    <ul class="recipe" id="make-use"></ul>
-    <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="make-ok">作った</button></div>`);
-  draw();
-  $('mk-m').onclick = () => { n = Math.max(1, n - 1); draw(); };
-  $('mk-p').onclick = () => { n++; draw(); };
-  $('make-ok').onclick = () => {
-    S.items.forEach(i => { if (i.perBag && !i.onDay && !i.look) i.have = Math.max(0, round2(i.have - i.perBag * n)); });
-    for (let k = 0; k < n; k++) S.bags.push(todayStr());
-    closeSheet(); renderAll(); toast(`${n}袋を冷凍庫に入れました`);
-  };
-});
-$('act-rice').addEventListener('click', () => {
-  openSheet(`<h2>🍚 ご飯を炊いた</h2><p>何合炊きましたか？（1合＝冷凍ご飯2個）</p>
-    <div class="chips">${[1,2,3,4].map(g => `<button class="btn" data-go-rice="${g}">${g}合</button>`).join('')}</div>
-    <div class="sheet-btns"><button class="btn" data-close>やめる</button></div>`);
-  $('sheet').querySelectorAll('[data-go-rice]').forEach(b => b.onclick = () => {
-    const g = +b.dataset.goRice;
-    for (let k = 0; k < g * 2; k++) S.rice.push(todayStr());
-    closeSheet(); renderAll(); toast(`冷凍ご飯を${g * 2}個足しました`);
-  });
-});
-
-// ---- 直す：売り場 ----
-$('aisle-add').addEventListener('click', () => aisleForm(-1));
-// 売り場を足す・名前を変える・消す（k が -1 なら足す）
-function aisleForm(k) {
-  const a = k >= 0 ? S.aisles[k] : '';
-  const used = a ? S.items.filter(i => i.aisle === a).length : 0;
-  const isUnset = a && a === S.unset;
-  openSheet(`<h2>${a ? '売り場を直す' : '売り場を足す'}</h2>
-    <div class="form"><label class="lbl" for="a-name">名前</label><input id="a-name" value="${esc(a)}" placeholder="例：お惣菜"></div>
-    ${a ? `<p class="hint">${used ? `${used}品がこの売り場です。名前を変えると、品目の売り場も一緒に変わります。` : 'この売り場の品目はありません。'}</p>` : `<p class="hint">「${esc(S.unset)}」の上に足します。順番は ↑↓ で変えられます。</p>`}
-    ${isUnset ? '<p class="hint">売り場が決まっていない品目の置き場所なので、消せません。</p>' : ''}
-    <div class="sheet-btns">${a && !isUnset ? '<button class="btn danger" id="a-del">消す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="a-save">${a ? '保存' : '足す'}</button></div>`);
-  $('a-save').onclick = () => {
-    const n = $('a-name').value.trim();
-    if (!n || (n !== a && S.aisles.includes(n))) { $('a-name').focus(); $('a-name').classList.add('err'); return; }
-    if (a) {
-      if (n !== a) {
-        // 名前を変えても、絵文字はそのまま（決まった絵文字がある名前なら、それを使う。例：肉・魚 → 肉 は 🥩）
-        const ic = aIcon(a); delete S.icons[a]; if (!AISLE_ICON[n] && ic !== '🏷️') S.icons[n] = ic;
-        S.aisles[k] = n; S.items.forEach(i => { if (i.aisle === a) i.aisle = n; });
-        if (isUnset) S.unset = n;
-      }
-    } else { const u = S.aisles.indexOf(S.unset); u === S.aisles.length - 1 ? S.aisles.splice(u, 0, n) : S.aisles.push(n); }
-    closeSheet(); renderAll(); toast(a ? `「${n}」に変えました` : `売り場「${n}」を足しました`);
-  };
-  if (a && !isUnset) $('a-del').onclick = () => {
-    // 品目が使っているときは、移す先を選んでから消す
-    const others = S.aisles.filter(x => x !== a);
-    $('sheet').querySelector('.sheet-btns').outerHTML = `<div class="del-box">
-      ${used ? `<label class="lbl" for="a-move">この売り場の ${used}品を、どこに移しますか？</label><select id="a-move">${opt(others, S.unset, aIcon)}</select>` : ''}
-      <p class="confirm">売り場「${esc(a)}」を消しますか？</p>
-      <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn danger" id="a-del-ok">${used ? '移して消す' : '消す'}</button></div></div>`;
-    $('a-del-ok').onclick = () => {
-      const to = used ? $('a-move').value : null;
-      if (to) S.items.forEach(i => { if (i.aisle === a) i.aisle = to; });
-      S.aisles.splice(k, 1); delete S.icons[a]; closeSheet(); renderAll();
-      toast(to ? `${used}品を「${to}」に移して、「${a}」を消しました` : `売り場「${a}」を消しました`);
-    };
-  };
-}
-$('edit-aisles').addEventListener('click', e => {
-  const n = e.target.closest('[data-aisle]'); if (n) { aisleForm(+n.dataset.aisle); return; }
-  const b = e.target.closest('[data-mv]'); if (!b) return;
-  const k = +b.dataset.mv, j = k + +b.dataset.d;
-  [S.aisles[k], S.aisles[j]] = [S.aisles[j], S.aisles[k]];
-  renderAll();
-});
-
-// ---- 直す：品目 ----
-$('edit-items').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) itemForm(S.items.find(i => i.id === +b.dataset.edit)); });
-$('item-add').addEventListener('click', () => itemForm(null));
-
-function itemForm(it) {
-  const v = it || {name:'', place:'冷蔵', aisle:S.unset, unit:'個', target:1, perBag:0, look:false};
-  openSheet(`<h2>${it ? '品目を直す' : '品目を足す'}</h2>
-    <div class="form">
-      <label class="lbl" for="f-name">名前</label><input id="f-name" value="${esc(v.name)}" placeholder="例：えのき">
-      <div class="two">
-        <div><label class="lbl" for="f-place">置き場所</label><select id="f-place">${opt(PLACES.map(p => p.id), v.place, placeIcon)}</select></div>
-        <div><label class="lbl" for="f-aisle">売り場</label><select id="f-aisle">${opt(S.aisles.includes(v.aisle) ? S.aisles : [...S.aisles, v.aisle], v.aisle, aIcon)}</select></div>
-      </div>
-      <label class="checkline" id="f-look-line"><input type="checkbox" id="f-look"${v.look ? ' checked' : ''}> 👀 見て決める（数を数えない。減ってきたら［そろそろ買う］で買い物リストに出す。すりごま・切り干し大根など）</label>
-      <div id="f-count"${v.look ? ' hidden' : ''}>
-        <div class="two">
-          <div><label class="lbl" for="f-target">置いておきたい数</label><input id="f-target" type="number" inputmode="decimal" min="0" value="${v.target}"></div>
-          <div><label class="lbl" for="f-unit">単位</label><input id="f-unit" value="${esc(v.unit)}"></div>
-        </div>
-        <p class="hint" id="f-hint">献立・袋で要る数とくらべて、大きい方を家に置いておきます。献立だけで使う物は 0 でOK。単位を「食分」にして、1回に使う量を 1 にすると数えやすいです</p>
-      </div>
-    </div>
-    <div class="sheet-btns">${it ? '<button class="btn danger" id="f-del">消す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="f-save">${it ? '保存' : '足す'}</button></div>`);
-  $('f-look').onchange = () => { $('f-count').hidden = $('f-look').checked; };
-  $('f-save').onclick = () => {
-    const name = $('f-name').value.trim();
-    if (!name) { $('f-name').focus(); $('f-name').classList.add('err'); return; }
-    const data = {name, place:$('f-place').value, aisle:$('f-aisle').value, unit:$('f-unit').value.trim() || '個',
-      target:Math.max(0, +$('f-target').value || 0), look:$('f-look').checked};
-    if (!data.look) data.want = false;
-    if (it) Object.assign(it, data); else S.items.push({id:nextId++, have:0, perBag:0, last:0, want:false, ...data});
-    closeSheet(); renderAll(); toast(it ? `「${name}」を直しました` : `「${name}」を足しました`);
-  };
-  if (it) $('f-del').onclick = () => {
-    $('sheet').querySelector('.sheet-btns').innerHTML =
-      `<p class="confirm">「${esc(it.name)}」を消しますか？献立からも外れます。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="f-del-ok">消す</button>`;
-    $('f-del-ok').onclick = () => {
-      S.items = S.items.filter(i => i !== it); S.checked.delete(it.id); S.pinned.delete(it.id);
-      S.meals.forEach(m => m.parts = m.parts.filter(p => p.ref !== it.id));
-      closeSheet(); renderAll(); toast(`「${it.name}」を消しました`);
-    };
-  };
-}
-
-// ---- 直す：献立 ----
-$('edit-meals').addEventListener('click', e => {
-  const b = e.target.closest('[data-part]'); if (!b) return;
-  const [key, k] = b.dataset.part.split(':'); partForm(key, +k);
-});
-
-// 1回の量のボタン
-const AMOUNTS = [1/4, 1/3, 1/2, 1, 2, 3];
-const amountBtns = cur => `<div class="amounts" role="group" aria-label="量">${AMOUNTS.map(a =>
-  `<button type="button" class="btn amt${Math.abs(a - cur) < 0.01 ? ' on' : ''}" data-amt="${a}">${fmtPer(a)}</button>`).join('')}
-</div>
-  <label class="free-amt">ほかの量 <input class="amt-free" inputmode="decimal" placeholder="例：1.5、2/3" value="${cur && !AMOUNTS.some(a => Math.abs(a - cur) < 0.01) ? (cur > 1 ? fmt(cur) : fmtPer(cur)) : ''}"></label>`;
-// 選んだボタンか、ほかの量の欄の数（読めないときは null）
-const pickAmt = box => {
-  const free = box.querySelector('.amt-free'), f = free.value.trim();
-  if (f) { const v = parsePer(f); if (v > 0) return v; free.classList.add('err'); free.focus(); return null; }
-  const b = box.querySelector('.amt.on'); return b ? +b.dataset.amt : null;
-};
-// 量のボタンは、押した1つだけを選ぶ
-document.addEventListener('click', e => {
-  const b = e.target.closest('.amt'); if (!b) return;
-  b.parentElement.querySelectorAll('.amt').forEach(x => x.classList.toggle('on', x === b));
-  const free = b.closest('[id$="-amt"]').querySelector('.amt-free'); free.value = ''; free.classList.remove('err');
-});
-// ほかの量を入れたら、ボタンの選びを外す
-document.addEventListener('input', e => {
-  if (!e.target.classList.contains('amt-free')) return;
-  e.target.classList.remove('err');
-  e.target.closest('[id$="-amt"]').querySelectorAll('.amt').forEach(x => x.classList.remove('on'));
-});
-
-// 材料を足すときに、その場で新しい品目を作る欄（p：朝・昼、d：晩）
-const newItemFields = x => `<div id="${x}-new" class="form" hidden>
-    <label class="lbl" for="${x}-name">新しい品目の名前</label><input id="${x}-name" placeholder="例：バナナ">
-    <div class="two">
-      <div><label class="lbl" for="${x}-place">置き場所</label><select id="${x}-place">${opt(PLACES.map(p => p.id), '冷蔵', placeIcon)}</select></div>
-      <div><label class="lbl" for="${x}-aisle">売り場</label><select id="${x}-aisle">${opt(S.aisles, S.unset, aIcon)}</select></div>
-    </div>
-    <label class="lbl" for="${x}-unit-in">単位</label><input id="${x}-unit-in" value="個">
-  </div>`;
-// 欄の中身で品目を作って足す（名前が空なら null）
-function makeNewItem(x) {
-  const name = $(x + '-name').value.trim();
-  if (!name) { $(x + '-name').focus(); $(x + '-name').classList.add('err'); return null; }
-  const it = {id:nextId++, name, place:$(x + '-place').value, aisle:$(x + '-aisle').value, unit:$(x + '-unit-in').value.trim() || '個',
-    have:0, target:0, perBag:0, last:0, look:false, want:false};
-  S.items.push(it);
-  return it;
-}
-
-// 献立の材料を足す・直す（k が -1 なら足す）
-function partForm(key, k) {
-  if (key === '晩') return dinnerForm(k);
-  const m = meal(key);
-  const p = k >= 0 ? m.parts[k] : {ref:null, per:1};
-  const used = m.parts.filter((x, j) => j !== k).map(x => x.ref);
-  const choices = [...S.items.filter(i => !used.includes(i.id)).map(i => [i.id, `${aIcon(i.aisle)} ${i.name}`]), ...(used.includes('rice') ? [] : [['rice', '🍚 冷凍ご飯']])];
-  openSheet(`<h2>${MEAL_ICON[key]} ${m.name}：${k >= 0 ? '材料を直す' : '材料を足す'}</h2>
-    <div class="form">
-      <label class="lbl" for="p-ref">品目</label>
-      <select id="p-ref">
-        ${k < 0 ? '<option value="">選んでください</option>' : ''}
-        ${choices.map(([id, n]) => `<option value="${id}"${id === p.ref ? ' selected' : ''}>${esc(n)}</option>`).join('')}
-        <option value="new">➕ 新しい品目を作る</option>
-      </select>
-      ${newItemFields('p')}
-      <div id="p-count">
-        <p class="lbl">1回の量（<span id="p-unit-show"></span>）</p>
-        <div id="p-amt">${amountBtns(k >= 0 && p.per ? p.per : 1)}</div>
-        <p class="hint">量を数えられない物（わかめ・味噌など）は、品目を「👀 見て決める」にしてね</p>
-      </div>
-      <p class="hint" id="p-look" hidden>👀 見て決める品目です（量は決めない）。減ってきたら、おうちで［そろそろ買う］を押してね</p>
-    </div>
-    <div class="sheet-btns">${k >= 0 ? '<button class="btn danger" id="p-del">外す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="p-save">${k >= 0 ? '保存' : '足す'}</button></div>`);
-  const sync = () => {
-    const v = $('p-ref').value;
-    $('p-new').hidden = v !== 'new';
-    $('p-ref').classList.remove('err');
-    $('p-unit-show').textContent = v === 'new' ? $('p-unit-in').value : v === 'rice' ? '個' : v ? (S.items.find(i => i.id === +v) || {}).unit || '' : '';
-    // 見て決める品目は、量のボタンを隠す
-    const look = !!(S.items.find(i => i.id === +v) || {}).look;
-    $('p-count').hidden = look; $('p-look').hidden = !look;
-  };
-  $('p-ref').onchange = sync; $('p-unit-in').oninput = sync; sync();
-  $('p-save').onclick = () => {
-    let ref = $('p-ref').value;
-    if (!ref) { $('p-ref').classList.add('err'); $('p-ref').focus(); return; }
-    const per = $('p-count').hidden ? 0 : pickAmt($('p-amt'));
-    if (per === null) return;
-    if (ref === 'new') { const it = makeNewItem('p'); if (!it) return; ref = it.id; }
-    else if (ref !== 'rice') ref = +ref;
-    if (k >= 0) m.parts[k] = {ref, per}; else m.parts.push({ref, per});
-    closeSheet(); renderAll(); toast(`「${partName({ref})}」を${m.name}に${k >= 0 ? '保存' : '足'}しました`);
-  };
-  if (k >= 0) $('p-del').onclick = () => {
-    $('sheet').querySelector('.sheet-btns').innerHTML =
-      `<p class="confirm">「${esc(partName(p))}」を${m.name}から外しますか？品目は残ります。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="p-del-ok">外す</button>`;
-    $('p-del-ok').onclick = () => { m.parts.splice(k, 1); closeSheet(); renderAll(); toast(`「${partName(p)}」を${m.name}から外しました`); };
-  };
-}
-
-// 晩ごはん（冷凍の袋）の材料を足す・直す。品目の「1袋に入れる量」を変える
-function dinnerForm(k) {
-  const it = k >= 0 ? dinnerParts()[k] : null;
-  const choices = it ? [it] : S.items.filter(i => !i.perBag);
-  openSheet(`<h2>🌙 晩ごはん：${it ? '材料を直す' : '材料を足す'}</h2>
-    <div class="form">
-      <label class="lbl" for="d-ref">品目</label>
-      <select id="d-ref"${it ? ' disabled' : ''}>
-        ${it ? '' : '<option value="">選んでください</option>'}
-        ${choices.map(i => `<option value="${i.id}"${it === i ? ' selected' : ''}>${aIcon(i.aisle)} ${esc(i.name)}</option>`).join('')}
-        ${it ? '' : '<option value="new">➕ 新しい品目を作る</option>'}
-      </select>
-      ${it ? '' : newItemFields('d')}
-      <p class="lbl">1袋に入れる量（<span id="d-unit">${it ? esc(it.unit) : ''}</span>）</p>
-      <div id="d-amt">${amountBtns(it ? it.perBag : 1/4)}</div>
-      <label class="checkline"><input type="checkbox" id="d-day"${it && it.onDay ? ' checked' : ''}> 食べる日に入れる（袋には入れない。ジャガイモなど）</label>
-    </div>
-    <div class="sheet-btns">${it ? '<button class="btn danger" id="d-del">外す</button>' : ''}<button class="btn" data-close>やめる</button><button class="btn primary" id="d-save">${it ? '保存' : '足す'}</button></div>`);
-  const sync = () => {
-    const v = $('d-ref').value, x = S.items.find(i => i.id === +v);
-    if (!it) $('d-new').hidden = v !== 'new';
-    $('d-unit').textContent = v === 'new' ? $('d-unit-in').value : x ? x.unit : '';
-    $('d-ref').classList.remove('err');
-  };
-  $('d-ref').onchange = sync;
-  if (!it) $('d-unit-in').oninput = sync;
-  $('d-save').onclick = () => {
-    const v = $('d-ref').value;
-    if (!it && !v) { $('d-ref').classList.add('err'); $('d-ref').focus(); return; }
-    const per = pickAmt($('d-amt'));
-    if (!per) return;
-    let x = it || S.items.find(i => i.id === +v);
-    if (!it && v === 'new') { x = makeNewItem('d'); if (!x) return; }
-    x.perBag = per; if ($('d-day').checked) x.onDay = true; else delete x.onDay;
-    closeSheet(); renderAll(); toast(`「${x.name}」を晩ごはんに${it ? '保存' : '足'}しました`);
-  };
-  if (it) $('d-del').onclick = () => {
-    $('sheet').querySelector('.sheet-btns').innerHTML =
-      `<p class="confirm">「${esc(it.name)}」を晩ごはんから外しますか？品目は残ります。</p><button class="btn" data-close>やめる</button><button class="btn danger" id="d-del-ok">外す</button>`;
-    $('d-del-ok').onclick = () => { it.perBag = 0; delete it.onDay; closeSheet(); renderAll(); toast(`「${it.name}」を晩ごはんから外しました`); };
-  };
-}
-
-// ---- 控え ----
-$('backup-copy').addEventListener('click', () => {
-  const t = JSON.stringify(toData());
-  const fallback = () => { $('backup-text').value = t; $('backup-text').select(); toast('下の欄の文字を長押しでコピーしてください'); };
-  if (!navigator.clipboard) { fallback(); return; }
-  navigator.clipboard.writeText(t).then(() => toast('控えをコピーしました。メモアプリに貼っておこう')).catch(fallback);
-});
-$('backup-restore').addEventListener('click', () => {
-  let d;
-  try { d = JSON.parse($('backup-text').value); if (!Array.isArray(d.items)) throw 0; }
-  catch (e) { toast('控えの文字が読めませんでした。コピーした文字を全部貼ってください'); return; }
-  openSheet(`<h2>控えから戻す</h2><p>今のデータを、控えの内容（品目 ${d.items.length} 品）に置きかえます。</p>
-    <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="rs-ok">戻す</button></div>`);
-  $('rs-ok').onclick = () => {
-    S = fromData(d);
-    $('backup-text').value = '';
-    closeSheet(); renderAll(); toast('控えから戻しました');
-  };
-});
-
-// ---- 下から出る画面・知らせ ----
+// ---- 下から出る小窓 ----
+let sheetT;
 function openSheet(html) {
+  clearTimeout(sheetT);
   $('sheet').innerHTML = html; $('overlay').hidden = false; $('sheet').hidden = false;
   requestAnimationFrame(() => { $('overlay').classList.add('in'); $('sheet').classList.add('in'); });
 }
 function closeSheet() {
-  $('overlay').classList.remove('in'); $('sheet').classList.remove('in');
-  setTimeout(() => { $('overlay').hidden = true; $('sheet').hidden = true; }, 200);
+  $('overlay').classList.remove('in'); $('sheet').classList.remove('in'); editing = false;
+  sheetT = setTimeout(() => { $('overlay').hidden = true; $('sheet').hidden = true; $('sheet').innerHTML = ''; }, 200);
 }
 $('overlay').addEventListener('click', closeSheet);
 $('sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
-// 知らせ。元に戻せるものは5秒「元に戻す」を出す
-let tt, undoFn = null;
-function toast(t, undo) {
-  undoFn = undo || null;
-  $('toast-text').textContent = t; $('toast-undo').hidden = !undo;
-  const el = $('toast');
-  el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
-  clearTimeout(tt); tt = setTimeout(hideToast, undo ? 5000 : 2600);
+
+// 買う店。📌 今回買う分（バッグの中）は、どの店を選んでいても出す
+const SHOPS = [['スーパー', '🏪'], ['薬局', '💊']];
+let shop = 'スーパー', editing = false, undoFinish = null;
+
+// ---- 最初に入れておく品目（ページは公開なので、個人的なことは書かない） ----
+// want は買い物リストにあるか、pin はバッグの中か、hot は急ぎか。並び順は、この配列の順（自分で動かせる）
+const FIRST = {スーパー:['にんじん', '玉ねぎ', 'じゃがいも', 'しめじ', '鶏もも肉', '卵', '牛乳', 'お米', '味噌', 'めんつゆ'], 薬局:['洗濯洗剤', '食器用洗剤', 'ティッシュ']};
+let nextId = 1, S = {items:[]};
+const it = (name, want = false, pin = false, shop = 'スーパー') => ({id:nextId++, name, want, checked:false, pin, hot:false, shop});
+
+// ---- 小さな道具 ----
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId = id => S.items.find(i => i.id === +id);
+const setWant = (i, on) => { i.want = on; if (!on) i.checked = i.pin = i.hot = false; };
+const here = () => S.items.filter(i => i.shop === shop);
+const inBag = () => S.items.filter(i => i.want && i.pin).sort((a, b) => b.hot - a.hot);
+const outBag = () => here().filter(i => i.want && !i.pin);
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+const rowEl = id => document.querySelector(`#body [data-row="${id}"]`);
+// 長押し。指が動いたら（スクロール）やめる。長押しのあとの「押した」は数えない
+const HOLD = 450;
+let holdTimer, skipClick = false;
+function hold(e, fn) {
+  const x = e.clientX, y = e.clientY; skipClick = false; clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => { stop(); skipClick = true; if (navigator.vibrate) navigator.vibrate(10); fn(); }, HOLD);
+  const move = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 8) stop(); };
+  const stop = () => { clearTimeout(holdTimer); removeEventListener('pointermove', move); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); };
+  addEventListener('pointermove', move); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
 }
-function hideToast() { const el = $('toast'); el.classList.remove('in'); setTimeout(() => el.hidden = true, 200); }
-$('toast-undo').addEventListener('click', () => { const f = undoFn; undoFn = null; clearTimeout(tt); if (f) f(); else hideToast(); });
+// iPhone では長押しのあとに「押した」が来ないことがあるので、次に触ったときに戻す
+$('app').addEventListener('pointerdown', () => { skipClick = false; }, true);
+$('app').addEventListener('click', e => { if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+$('app').addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
+
+// ロコのひとこと。知らせもここに少しの間だけ出す
+let say = '', sayTimer;
+function tell(t) { say = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say = ''; renderMain(); }, 2600); renderAll(); }
+
+// ---- 画面は1枚：上がロコのマイバッグ、下がそのほか ----
+const row = i => `<div class="srow${i.checked ? ' on' : ''}${i.hot ? ' hot' : ''}" data-row="${i.id}">
+  <button class="s-check" data-check="${i.id}" aria-pressed="${i.checked}"><span class="circle">${i.checked ? '✓' : ''}</span><span class="name">${esc(i.name)}</span></button>
+  <button class="pin hurry${i.hot ? ' on' : ''}" data-mark="hot" data-id="${i.id}" aria-pressed="${i.hot}" aria-label="急いで買う">🔥</button><button class="pin${i.pin && !i.hot ? ' on' : ''}" data-mark="pin" data-id="${i.id}" aria-pressed="${i.pin && !i.hot}" aria-label="優先で買う">📌</button></div>`;
+function renderMain() {
+  const bag = inBag(), rest = outBag(), open = rest.filter(i => !i.checked), done = rest.filter(i => i.checked);
+  const heavy = bag.length >= 6, all = bag.length && bag.every(i => i.checked);
+  $('bubble').textContent = say || (!bag.length ? (rest.length ? '何を入れる？' : '買う物はないよ') : all ? 'そろったね！' : heavy ? '重いかも…' : bag.length > 2 ? 'いい感じ！' : 'まだ入るよ');
+  $('scene').classList.toggle('heavy', heavy && !all);
+  // 入れた品の数だけ、バッグが横にふくらむ
+  $('bag').style.setProperty('--fat', Math.min(1, bag.length / 7));
+  $('bag-list').innerHTML = `<h2 class="bag-h">今回買う分<span class="pin-n">${bag.filter(i => i.checked).length} / ${bag.length}</span></h2>`
+    + (bag.length ? bag.map(row).join('') : '<p class="bag-empty">🔥 か 📌 でここに入るよ</p>');
+  $('rest').innerHTML = (open.length ? `<h2 class="rest-h">そのほか（${open.length}）</h2>${open.map(row).join('')}` : `<p class="rest-none">${shop}で買う物は、ほかにないよ</p>`)
+    + (done.length ? `<h2 class="rest-h dim">✓ かごに入れた（${done.length}）</h2>${done.map(row).join('')}` : '')
+    + (undoFinish ? '<button class="undo-link" id="undo-finish">まちがえた？ 買い物おわりを取り消す</button>' : '');
+  const n = [...bag, ...rest].filter(i => i.checked).length;
+  $('finish').hidden = !n; $('finish').textContent = `買い物おわり（${n}品）`;
+  $('open-add').textContent = n ? '＋' : '＋ 買う物を足す'; $('open-add').setAttribute('aria-label', '買う物を足す');
+}
+function renderShops() {
+  $('shops').innerHTML = SHOPS.map(([s, icon]) => { const n = S.items.filter(i => i.shop === s && i.want && !i.checked).length;
+    return `<button class="shop-tab" data-shop="${s}" aria-pressed="${s === shop}">${icon} ${s}${n ? `<span class="shop-n">${n}</span>` : ''}</button>`; }).join('');
+}
+// 📌 を押した行が、今いる所から新しい場所へ飛ぶ。バッグに入ったら、バッグが弾む
+function fly(id, from) {
+  const el = rowEl(id); if (!el || still.matches) return;
+  const to = el.getBoundingClientRect(), dx = from.left - to.left, dy = from.top - to.top;
+  if (Math.abs(dy) < 2) return;
+  el.classList.add('flying');
+  el.animate([{transform:`translate(${dx}px,${dy}px)`}, {transform:`translate(${dx / 2}px,${dy / 2 - 24}px) scale(1.04)`, offset:0.5}, {transform:'none'}], {duration:360, easing:'cubic-bezier(0.2,0,0,1)'}).onfinish = () => el.classList.remove('flying');
+  if (byId(id).pin) {
+    $('bag').animate([{transform:'none'}, {transform:'scale(1.03,0.97)', offset:0.4}, {transform:'scale(0.99,1.02)', offset:0.7}, {transform:'none'}], {duration:320, delay:260});
+    $('peek').animate([{transform:'none'}, {transform:'translateY(-8px)'}, {transform:'none'}], {duration:300, delay:260});
+  }
+}
+$('body').addEventListener('click', e => {
+  const p = e.target.closest('[data-mark]'), c = e.target.closest('[data-check]');
+  if (e.target.closest('#undo-finish')) { S = JSON.parse(undoFinish); undoFinish = null; tell('戻したよ'); return; }
+  if (p) { // 🔥 急いで買う・📌 優先で買う。どちらか1つだけ付き、付いている方をもう一度押すとバッグから出る
+    const i = byId(p.dataset.id), from = rowEl(i.id).getBoundingClientRect(), hot = p.dataset.mark === 'hot';
+    undoFinish = null;
+    if (i.pin && i.hot === hot) i.pin = i.hot = false; else { i.pin = true; i.hot = hot; }
+    if (i.hot) tell('急ぎだね！'); else { say = ''; renderAll(); }
+    fly(i.id, from);
+  } else if (c) {
+    const i = byId(c.dataset.check); i.checked = !i.checked; undoFinish = null; say = ''; renderAll();
+    if (i.pin && i.checked && inBag().every(x => x.checked)) {
+      openSheet(`<div class="got"><span class="ask-roco">${ROCO}</span><h2>今回の分、そろった？</h2><p>バッグの中を、全部チェックしました。</p></div>
+        <div class="sheet-btns"><button class="btn" data-close>まだ買う</button><button class="btn primary" id="got-ok">買い物おわり</button></div>`);
+      $('sheet').classList.remove('tall');
+      $('got-ok').onclick = () => { closeSheet(); finish(); };
+    }
+  }
+});
+$('shops').addEventListener('click', e => { const b = e.target.closest('[data-shop]'); if (b) { shop = b.dataset.shop; renderAll(); } });
+// 買った物だけ消える。買わなかった物は 📌 も付けたまま残る
+function finish() {
+  undoFinish = JSON.stringify(S);
+  [...inBag(), ...outBag()].filter(i => i.checked).forEach(i => setWant(i, false));
+  $('body').scrollTop = 0; tell('おつかれさま！');
+}
+$('finish').addEventListener('click', finish);
+
+// ---- 控え ----
+$('backup').addEventListener('click', openBackup);
+function openBackup(note = '') {
+  openSheet(`<h2>💾 控え</h2><p class="hint">買う物の一覧は、この iPhone の中だけにあります。ときどきコピーして、メモアプリに貼っておくと安心です。</p>
+    <div class="form"><button class="btn primary" id="bk-copy">控えをコピー</button>
+    <label for="bk-text" class="lbl">控えから戻す（貼り付けてから押す）</label><textarea id="bk-text" rows="3" placeholder="ここに控えを貼り付け"></textarea>
+    <button class="btn" id="bk-restore">控えから戻す</button><p class="bk-note" id="bk-note" role="status"></p></div>
+    <div class="sheet-btns"><span class="ver">ロコの買い物帳 v${VERSION}</span><button class="btn" data-close>閉じる</button></div>`);
+  $('sheet').classList.remove('tall');
+  const tellHere = t => { if ($('bk-note')) $('bk-note').textContent = t; };
+  tellHere(typeof note === 'string' ? note : '');
+  $('bk-copy').onclick = () => {
+    const t = JSON.stringify(toData()), fallback = () => { $('bk-text').value = t; $('bk-text').select(); tellHere('上の欄の文字を長押しで、コピーしてください'); };
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(t).then(() => tellHere('コピーしました。メモアプリに貼っておこう')).catch(fallback);
+  };
+  $('bk-restore').onclick = () => {
+    let next; const text = $('bk-text').value;
+    try { next = fromData(JSON.parse(text)); } catch (e) { tellHere('控えの文字が読めませんでした。コピーした文字を全部貼ってください'); return; }
+    openSheet(`<h2>控えから戻す</h2><p>今の一覧を、控えの内容（${next.items.length}品）に置きかえます。</p>
+      <div class="sheet-btns"><button class="btn" data-close>やめる</button><button class="btn primary" id="rs-ok">戻す</button></div>`);
+    $('rs-ok').onclick = () => { S = next; undoFinish = null; closeSheet(); tell('戻したよ'); };
+  };
+}
+
+// 名前から絵を決める。合う絵が無いときは、名前の最初の1文字を絵の代わりに出す
+// 絵は、仲間ごとに1枚（全部ロコが同じ描き方で描いた、盛り合わせの絵）。絵文字は混ぜない
+const plate = x => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff3dd" stroke="#e8d3ae"/><g stroke="#4a3426" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${x}</g></svg>`;
+const ART = {
+  VEG:'<path d="M8 22c-3-4 0-9 4-8 0-5 6-7 9-4 4-3 9 0 9 4 4 0 5 5 3 8z" fill="#7cc46b"/><path d="M14 21c0-3 1-5 3-7M24 20c0-3-1-5-2-6" fill="none" stroke="#4f9a48" stroke-width="1.4"/><path d="M21 22l7-13c1.500-1.500 4 0 3.500 2L27 23z" fill="#f28c38"/><circle cx="15" cy="20" r="5" fill="#e2503f"/><path d="M6 22h28c0 7-5 11-14 11S6 29 6 22z" fill="#e8bd82"/><path d="M10 26c1 2 3 3.500 5 4" fill="none" stroke="#fbe3bd" stroke-width="1.4"/>',
+  MEAT:'<path d="M7 20c0-7 7-12 15-11 7 1 12 6 11 12-1 7-6 10-12 9-4-.6-4-4-7-4-4 0-7-2-7-6z" fill="#fbe3d3"/><path d="M10 19.500c1-5 6-8 12-7.500 5 .5 8.500 4 8 8.500-.5 4.500-4 7-8 6.500-3-.5-3.500-4-8-4-3 0-4.500-1.500-4-3.500z" fill="#e2604f" stroke="none"/><path d="M14 19c1-2 3-3 5-3.300M20 23.500c2 1 4 .7 5.500-.5" fill="none" stroke="#f6aa9b" stroke-width="1.8"/><circle cx="25" cy="17" r="2.6" fill="#fffaf0"/>',
+  EGG:'<path d="M25 10c4 0 8 7 8 12a8 8 0 0 1-16 0c0-5 4-12 8-12z" fill="#fffaf0"/><path d="M15 13c4 0 8 7 8 11.500a8 8 0 0 1-16 0C7 20 11 13 15 13z" fill="#e9b27a"/><path d="M11 22c.4-2 1.200-3.500 2.300-4.700" fill="none" stroke="#f8d8b2" stroke-width="1.8"/>',
+  SOY:'<path d="M20 20L31 8c1-1 2.500-.5 3 1l2 13c0 1-1 2-2 2z" fill="#eeb04e"/><path d="M5 14l10-5 10 5v9l-10 5-10-5z" fill="#fffaf0"/><path d="M15 19l10-5v9l-10 5z" fill="#e6dfcc"/><path d="M5 14l10 5 10-5M15 19v9" fill="none" stroke="#4a3426" stroke-width="1.4"/><ellipse cx="18" cy="30" rx="3.800" ry="3" fill="#b9793a"/><ellipse cx="26" cy="30" rx="3.800" ry="3" fill="#b9793a"/><ellipse cx="22" cy="26.5" rx="3.800" ry="3" fill="#b9793a"/><ellipse cx="30" cy="26.5" rx="3.800" ry="3" fill="#b9793a"/>',
+  FISH:'<path d="M5 20c5-8 15-9 21-2.500L34 11c1 5 1 13 0 18l-8-6.500C20 29 10 28 5 20z" fill="#6db3d9"/><path d="M8 22c5 4.500 12 4.500 17 0-2 6-13 6-17 0z" fill="#e6f3f8" stroke="none"/><path d="M15 14.500c2 3.500 2 7.500 0 11" fill="none" stroke="#4a3426" stroke-width="1.4"/><circle cx="10.5" cy="19" r="1.2" fill="#4a3426"/>',
+  WEED:'<path d="M12 31c-5-4 3-7-1-11s2-6-1-9" fill="none" stroke="#4a3426" stroke-width="7"/><path d="M12 31c-5-4 3-7-1-11s2-6-1-9" fill="none" stroke="#56b06a" stroke-width="4.4"/><path d="M28 31c5-4-3-7 1-11s-2-6 1-9" fill="none" stroke="#4a3426" stroke-width="7"/><path d="M28 31c5-4-3-7 1-11s-2-6 1-9" fill="none" stroke="#56b06a" stroke-width="4.4"/><path d="M20 32c-5-5 5-8 0-13s4-7 0-11" fill="none" stroke="#4a3426" stroke-width="7"/><path d="M20 32c-5-5 5-8 0-13s4-7 0-11" fill="none" stroke="#8ed27c" stroke-width="4.4"/>',
+  CARB:'<path d="M4 21l6-11c1-1.600 3-1.600 4 0l6 11c.6 1-.2 2-1.500 2h-13C4.200 23 3.400 22 4 21z" fill="#fffaf0"/><path d="M9 17h6v6H9z" fill="#3a4a3f"/><path d="M20 11c0-4 15-4 15 0 0 2-1 2.500-1 3.500V23H21v-8.500c0-1-1-1.500-1-3.500z" fill="#f0bb70"/><path d="M23.500 12.500h8V21h-8z" fill="#fdeecb" stroke="none"/><path d="M9 24c0-5 22-5 22 0z" fill="#fdeecb"/><path d="M13 23c1-2 3-2 4 0M18 23c1-2 3-2 4 0M23 23c1-2 3-2 4 0" fill="none" stroke="#d9a85c" stroke-width="1.4"/><path d="M7 24h26c0 6-5 10-13 10S7 30 7 24z" fill="#d9584a"/><path d="M12 28c1 1.500 2.500 2.600 4 3" fill="none" stroke="#f4a497" stroke-width="1.4"/>',
+  FRUIT:'<path d="M28 7c5 5 6 13-1 19-1 .8-3-.4-2-2 3-5 3-11 1-15.500z" fill="#f8d24a"/><path d="M15 13c2-2 8-2 9 3 1 6-3 12-6 12-1 0-2-.6-3-.6s-2 .6-3 .6c-3 0-7-6-6-12 1-5 7-5 9-3z" fill="#e2503f"/><path d="M15 13c0-2 1-4 3-5" fill="none" stroke="#4a3426" stroke-width="1.4"/><circle cx="27" cy="27" r="5.5" fill="#f59a35"/><circle cx="16" cy="30" r="3" fill="#5a62b8"/><circle cx="21" cy="31" r="3" fill="#5a62b8"/>',
+  DAIRY:'<path d="M9 15l3-6h9l3 6v16H9z" fill="#fffaf0"/><path d="M9 20h15v6H9z" fill="#6db3d9"/><path d="M9 15h15" fill="none" stroke="#4a3426" stroke-width="1.4"/><path d="M17 27l14-8c3 1 4 4 4 8v5H17z" fill="#f8d24a"/><path d="M17 27h18" fill="none" stroke="#4a3426" stroke-width="1.4"/><circle cx="23" cy="30" r="1.2" fill="#e0a92c"/><circle cx="30" cy="29.5" r="1.2" fill="#e0a92c"/>',
+  SEASON:'<path d="M10 13h5v4c0 2 3 3 3 6v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7c0-3 3-4 3-6z" fill="#6b3a20"/><path d="M9.500 8h6v5h-6z" fill="#d9584a"/><path d="M7 23h11v5H7z" fill="#fdeecb"/><path d="M21 17h11l1.500 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2z" fill="#fffaf0"/><path d="M21 17c0-7 11-7 11 0z" fill="#9db4bd"/><circle cx="24.5" cy="14.5" r="0.7" fill="#4a3426"/><circle cx="28.5" cy="14.5" r="0.7" fill="#4a3426"/>',
+  POT:'<path d="M15 11c-1.500-2 1.500-3 0-5M21 11c-1.500-2 1.500-3 0-5M27 11c-1.500-2 1.500-3 0-5" fill="none" stroke="#b9a48c" stroke-width="1.8"/><path d="M8 19c0-6 24-6 24 0z" fill="#f0a03c"/><circle cx="16" cy="17" r="2" fill="#e2503f"/><circle cx="23" cy="17" r="2" fill="#7cc46b"/><path d="M4 19h32v3h-3v6c0 3-2 5-5 5H12c-3 0-5-2-5-5v-6H4z" fill="#5b7f95"/><path d="M11 24v4" fill="none" stroke="#9cbccc" stroke-width="1.8"/>',
+  CAN:'<path d="M20 11h14v17H20z" fill="#6db3d9"/><ellipse cx="27" cy="11" rx="7" ry="2.500" fill="#dfe6e8"/><path d="M7 16h16v15H7z" fill="#d9584a"/><path d="M7 21h16v5H7z" fill="#fdeecb"/><ellipse cx="15" cy="16" rx="8" ry="3" fill="#dfe6e8"/><ellipse cx="15" cy="16" rx="2.500" ry="1" fill="#fffaf0"/>',
+  SNACK:'<path d="M17 6l2 1.500 2-1.500 2 1.500 2-1.500 2 1.500 2-1.500 2 1.500 2-1.500-1 5 1 14H17l1-14z" fill="#e2503f"/><ellipse cx="25" cy="14.500" rx="5" ry="3.600" fill="#f8d24a"/><path d="M22.500 15c1.500-1.500 3.500-1.500 5 0" fill="none" stroke="#c9962a" stroke-width="1.4"/><circle cx="13" cy="23" r="8" fill="#e5ac63"/><circle cx="10" cy="20" r="1.3" fill="#6b3a20"/><circle cx="15.5" cy="20.5" r="1.3" fill="#6b3a20"/><circle cx="11" cy="25.5" r="1.3" fill="#6b3a20"/><circle cx="16" cy="26" r="1.3" fill="#6b3a20"/><circle cx="26" cy="27" r="7.5" fill="#d08a3e"/><path d="M22.500 24h7v10.300c-2.300.6-4.700.6-7 0z" fill="#2c4436"/><path d="M20.500 24c.6-1.200 1.500-2 2.500-2.500" fill="none" stroke="#f0c07c" stroke-width="1.8"/>',
+  DRINK:'<path d="M10 12h6l2 5v14a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V17z" fill="#a8d46f"/><path d="M10 7h6v5h-6z" fill="#fffaf0"/><path d="M8 20h10v6H8z" fill="#fffaf0"/><path d="M21 16h12l-2 17h-8z" fill="#f59a35"/><path d="M21 16h12l-.500 4h-11z" fill="#fdeecb"/><path d="M27 16l2-8h3" fill="none" stroke="#d9584a" stroke-width="2"/>',
+  SAKE:'<path d="M22 16h7c4 0 4 10 0 10h-3" fill="none"/><path d="M7 14h16v18H7z" fill="#f5b83d"/><path d="M12 20v8M18 20v8" fill="none" stroke="#fbe09a" stroke-width="2"/><path d="M6 15c-1-4 3-5 5-4 1-3 6-3 7 0 3-1 6 1 5 4z" fill="#fffaf0"/><path d="M27 10h8c1 7-1 10-4 10s-5-3-4-10z" fill="#a8324a"/><path d="M31 20v11M28 32h6" fill="none" stroke="#4a3426" stroke-width="1.4"/>',
+  DAILY:'<path d="M9 17h11v14a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="#7fc7b8"/><path d="M12 12h5v5h-5z" fill="#fffaf0"/><path d="M14.500 12V8H9" fill="none" stroke="#4a3426" stroke-width="2"/><path d="M9 22h11v5H9z" fill="#fffaf0"/><path d="M19 20h13v13H19z" fill="#fffaf0"/><ellipse cx="25.500" cy="20" rx="6.500" ry="3" fill="#fffaf0"/><ellipse cx="25.500" cy="20" rx="2" ry="1" fill="#c9a27a"/>',
+  MED:'<g transform="rotate(-35 17 17)"><path d="M7 12.500h10v9H7a4.500 4.500 0 0 1 0-9z" fill="#e2503f"/><path d="M17 12.500h10a4.500 4.500 0 0 1 0 9H17z" fill="#fffaf0"/></g><circle cx="27" cy="27" r="5.5" fill="#f8d24a"/><path d="M23.500 27h7" fill="none" stroke="#4a3426" stroke-width="1.4"/>',
+};
+const ICONS = Object.entries({
+  VEG:'野菜|さらだ|にんじん|人参|玉ねぎ|たまねぎ|玉葱|ねぎ|葱|小松菜|ほうれん草|きゃべつ|白菜|れたす|水菜|ちんげん菜|にら|もやし|大根|ごぼう|れんこん|おくら|豆苗|かぼちゃ|じゃがいも|じゃが芋|さつまいも|さつま芋|里芋|とまと|きゅうり|なす|茄子|ぴーまん|ぱぷりか|ぶろっこりー|とうもろこし|こーん|あぼかど|にんにく|しょうが|生姜|きのこ|しめじ|えのき|しいたけ|椎茸|まいたけ|えりんぎ|大葉|唐辛子',
+  MEAT:'肉|豚|牛|鶏|ささみ|はむ|べーこん|そーせーじ|ういんなー|みんち|からあげ|唐揚げ',
+  EGG:'卵|たまご|玉子',
+  SOY:'豆|豆腐|納豆|油揚げ|油あげ|厚揚げ|厚あげ|おから|枝豆',
+  FISH:'魚|鮭|さば|鯖|まぐろ|さんま|いわし|ぶり|しらす|刺身|えび|海老|ちくわ|かまぼこ|かにかま|あさり',
+  WEED:'わかめ|若布|海藻|昆布|こんぶ|ひじき|もずく|めかぶ|あおさ|のり|海苔',
+  CARB:'米|ご飯|ごはん|おにぎり|ぱん|ろーる|うどん|らーめん|らー麺|そば|そうめん|麺|ぬーどる|ぱすた|すぱげてぃ|すぱげってぃ|まかろに|もち|餅|しりある|ふれーく|ぐらのーら',
+  FRUIT:'果物|ふるーつ|べりー|いちご|苺|みかん|おれんじ|ばなな|りんご|れもん|ぶどう|桃|梨|柿|すいか|めろん|きうい|ぱいなっぷる|ぱいん',
+  DAIRY:'牛乳|豆乳|よーぐると|ちーず|ばたー|まーがりん|生くりーむ',
+  SEASON:'塩|砂糖|醤油|しょうゆ|味噌|みそ|みりん|料理酒|酢|そーす|けちゃっぷ|まよねーず|どれっしんぐ|つゆ|だし|こしょう|胡椒|わさび|からし|油|おいる|ごま|豆板醤|粉|ふりかけ|こんそめ|素|はちみつ|じゃむ|ぴーなっつばたー',
+  POT:'かれー|しちゅー|るー|すーぷ|みそ汁|味噌汁|餃子|ぎょうざ|焼売|しゅうまい|春巻き|惣菜|おでん|鍋|きむち',
+  CAN:'缶|缶詰|水煮|味噌煮|みそ煮|つな',
+  SNACK:'お菓子|おかし|ちょこ|あいす|けーき|ぷりん|ぜりー|どーなつ|どーなっつ|くっきー|びすけっと|せんべい|煎餅|ちっぷす|ぽてち|ぐみ|なっつ|あーもんど',
+  DRINK:'飲料|飲み物|水|炭酸|茶|じゅーす|こーら|こーひー|こーひー豆|紅茶|甘酒',
+  SAKE:'酒|びーる|ういすきー|はいぼーる|わいん|焼酎|ちゅーはい|さわー',
+  DAILY:'洗剤|柔軟剤|漂白剤|しゃんぷー|りんす|こんでぃしょなー|とりーとめんと|そーぷ|石けん|石鹸|せっけん|化粧水|乳液|日焼け止め|はんどくりーむ|歯ぶらし|歯みがき|歯磨き|歯みがき粉|歯磨き粉|てぃっしゅ|ぺーぱー|すぽんじ|ごみ袋|電池|らっぷ|ほいる|ふらいぱん',
+  MED:'薬|目薬|さぷり|びたみん|ぷろていん|絆創膏|ばんそうこう|ますく|湿布',
+}).flatMap(([e, w]) => w.split('|').map(x => [e, new RegExp(x, 'g')]));
+// カタカナもひらがなにそろえて、名前のいちばん後ろにある言葉で決める（「さばの水煮」は水煮、「とまとじゅーす」はじゅーす）。同じ所で終わるなら長い言葉
+// 名前から、仲間（ART の名前）を決める。分からないときは空
+const kind = name => {
+  const n = name.normalize('NFKC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+  let hit = null;
+  for (const [e, re] of ICONS) for (const m of n.matchAll(re)) {
+    const end = m.index + m[0].length;
+    if (!hit || end > hit.end || (end === hit.end && m[0].length > hit.len)) hit = {e, end, len:m[0].length};
+  }
+  return hit ? hit.e : '';
+};
+const icon = name => {
+  const k = kind(name);
+  return k ? `<span class="pick-i">${plate(ART[k])}</span>` : `<span class="pick-i letter">${esc([...name][0])}</span>`;
+};
+
+// ---- ＋：いつも買う物のボタンを、ポンポン押す。長押しで、スマホのアプリのように整理できる ----
+function openAdd() {
+  openSheet(`<div class="add-head"><h2 id="add-title"></h2><span class="hint" id="add-hint"></span></div>
+    <div class="shops in-form" id="add-shops"></div><div class="picks" id="picks"></div>
+    <form class="add-form" id="add"><input id="add-name" aria-label="足す物の名前" placeholder="ほかの物を足す（例：豆腐）" autocomplete="off" enterkeyhint="done"><button class="btn">足す</button></form>
+    <button class="btn primary add-done" id="add-done"></button>`);
+  $('sheet').classList.add('tall');
+  $('add-done').onclick = () => { if (editing) { editing = false; renderAll(); } else closeSheet(); };
+  $('add-shops').onclick = e => { const b = e.target.closest('[data-shop]'); if (b) { shop = b.dataset.shop; $('picks').scrollTop = 0; renderAll(); } };
+  $('picks').onclick = e => {
+    const x = e.target.closest('[data-x]'), b = e.target.closest('[data-pick]');
+    if (x) return toss(byId(x.dataset.x));
+    if (editing) { if (!b) { editing = false; renderAll(); } return; }
+    if (b) { const i = byId(b.dataset.pick); undoFinish = null; setWant(i, !i.want); renderAll(); if (i.want) hop(i.id); }
+  };
+  $('picks').onpointerdown = e => {
+    const b = e.target.closest('[data-pick]'); if (!b || e.target.closest('[data-x]') || e.button) return;
+    const at = {x:e.clientX, y:e.clientY};
+    if (editing) drag(b.dataset.pick, at); else hold(e, () => { startEdit(); drag(b.dataset.pick, at); });
+  };
+  // 動かしている間は、画面のスクロールを止める
+  $('picks').addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, {passive:false});
+  $('add').onsubmit = e => {
+    e.preventDefault(); const inp = $('add-name'), name = inp.value.trim(); if (!name) { inp.focus(); return; }
+    let i = S.items.find(x => x.name === name); const isNew = !i; if (!i) { i = it(name, false, false, shop); addNear(i); }
+    undoFinish = null; editing = false; i.want = true; inp.value = ''; shop = i.shop; shift(renderAll);
+    pickEl(i.id).scrollIntoView({block:'nearest'}); if (isNew) flyIn(i.id); else hop(i.id);
+  };
+  renderAll();
+}
+const pickEl = id => $('picks').querySelector(`[data-pick="${id}"]`);
+function addHead() {
+  $('add-title').textContent = editing ? '編集モード' : '買う物を押してね';
+  $('add-hint').textContent = editing ? '動かす・× で消す' : '長押しで編集';
+  $('add-done').textContent = editing ? '編集モードを解除' : 'リストに戻る'; $('add-done').classList.toggle('exit', editing);
+  $('add-shops').innerHTML = $('shops').innerHTML; $('picks').classList.toggle('editing', editing);
+}
+const xBtn = i => `<button class="pick-x" data-x="${i.id}" aria-label="${esc(i.name)}を消す">×</button>`;
+// 触っている要素を作り直すと、iPhone では指の動きが途切れる。編集モードに入るときは、描き直さずに × だけ足す
+function startEdit() {
+  editing = true; addHead();
+  [...$('picks').children].forEach(el => el.insertAdjacentHTML('beforeend', xBtn(byId(el.dataset.pick))));
+}
+function renderAdd() {
+  if (!$('picks')) return;
+  addHead();
+  $('picks').innerHTML = here().map(i => `<div class="pick-w" data-pick="${i.id}"><button class="pick" aria-pressed="${i.want}">${icon(i.name)}<span class="pick-n">${esc(i.name)}</span></button>${editing ? xBtn(i) : ''}</div>`).join('');
+}
+// 押した物・着地した物の絵が、ぴょこんと跳ねる
+function hop(id) {
+  const el = $('picks') && pickEl(id); if (!el) return;
+  if (still.matches) { el.firstElementChild.classList.add('flash'); return; }
+  el.querySelector('.pick-i').animate([{transform:'none'}, {transform:'translateY(-7px) scale(1.12)', offset:0.35}, {transform:'translateY(0) scale(1.1,0.88)', offset:0.65}, {transform:'none'}], {duration:320, easing:'ease-out'});
+}
+// 足した物が、入力欄から弧を描いて、入る場所まで飛ぶ
+function flyIn(id) {
+  const el = pickEl(id); if (still.matches) return hop(id);
+  const box = $('sheet').getBoundingClientRect(), to = el.getBoundingClientRect(), from = $('add-name').getBoundingClientRect();
+  const dx = from.left + 60 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  const g = el.firstElementChild.cloneNode(true); g.className = 'pick ghost-pick'; g.inert = true;
+  g.style.cssText = `left:${to.left - box.left - $('sheet').clientLeft}px;top:${to.top - box.top - $('sheet').clientTop}px;width:${to.width}px`;
+  $('sheet').append(g); el.style.visibility = 'hidden';
+  // 横はまっすぐ、縦は少し行きすぎてから着地する
+  g.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(0.35)`, opacity:0.4, easing:'cubic-bezier(0.2,0.6,0.4,1)'},
+    {transform:`translate(${dx * 0.35}px,${Math.min(dy * 0.35, 0) - 34}px) scale(1.12) rotate(${dx > 0 ? 6 : -6}deg)`, opacity:1, offset:0.62, easing:'cubic-bezier(0.5,0,0.9,0.6)'},
+    {transform:'none', opacity:1},
+  ], {duration:520}).onfinish = () => {
+    g.remove(); el.style.visibility = ''; const now = $('picks') && pickEl(id); if (!now) return;
+    now.animate([{transform:'scale(1.08,0.86)'}, {transform:'scale(0.96,1.06)', offset:0.45}, {transform:'none'}], {duration:240, easing:'ease-out'}); hop(id);
+  };
+}
+// 新しい物は、同じ店の同じ仲間のうち、いちばん後ろの物の隣に入れる。仲間がいないときは最後
+function addNear(i) {
+  const k = kind(i.name), near = k && S.items.findLast(x => x.shop === i.shop && kind(x.name) === k);
+  if (near) S.items.splice(S.items.indexOf(near) + 1, 0, i); else S.items.push(i);
+}
+// ほかのボタンが、すっと動いて場所を空ける
+function shift(change) {
+  if (!$('picks')) return change();
+  const old = new Map([...$('picks').children].map(el => [el.dataset.pick, [el.offsetLeft, el.offsetTop]]));
+  change();
+  if (!still.matches) [...$('picks').children].forEach(el => { const o = old.get(el.dataset.pick); if (!o || el.classList.contains('dragging')) return;
+    const dx = o[0] - el.offsetLeft, dy = o[1] - el.offsetTop; if (dx || dy) el.animate([{transform:`translate(${dx}px,${dy}px)`}, {transform:'none'}], {duration:200, easing:'cubic-bezier(0.2,0,0,1)'}); });
+}
+function toss(i) {
+  const done = () => shift(() => { S.items = S.items.filter(x => x !== i); undoFinish = null; renderAll(); });
+  if (still.matches) return done();
+  pickEl(i.id).animate([{transform:'none', opacity:1}, {transform:'scale(0.2) rotate(20deg)', opacity:0}], {duration:180, fill:'forwards'}).onfinish = done;
+}
+// 指について動く。ほかのボタンの上に来たら入れ替わる。上の店の名前の上で離すと、その店へ移る
+let dragging = null;
+function drag(id, at) {
+  const box = $('picks'), el = pickEl(id), r = el.getBoundingClientRect(), gx = at.x - r.left, gy = at.y - r.top, i = byId(id);
+  let last = at, over = null, raf;
+  dragging = id; el.classList.add('dragging');
+  const place = () => {
+    const b = box.getBoundingClientRect(), x = last.x - b.left, y = last.y - b.top + box.scrollTop;
+    const t = [...box.children].find(k => k !== el && x >= k.offsetLeft && x < k.offsetLeft + k.offsetWidth && y >= k.offsetTop && y < k.offsetTop + k.offsetHeight);
+    if (t && last.y > b.top && last.y < b.bottom) shift(() => {
+      const after = el.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING, o = byId(t.dataset.pick);
+      // 触っている el は動かさず、間にある物を反対側へ移す
+      if (after) { while (el.nextSibling !== null) { const k = el.nextSibling; box.insertBefore(k, el); if (k === t) break; } }
+      else { while (el.previousSibling !== null) { const k = el.previousSibling; box.insertBefore(k, el.nextSibling); if (k === t) break; } }
+      S.items.splice(S.items.indexOf(i), 1); S.items.splice(S.items.indexOf(o) + (after ? 1 : 0), 0, i);
+    });
+    el.style.transform = `translate(${last.x - gx - b.left - el.offsetLeft}px,${last.y - gy - b.top - el.offsetTop + box.scrollTop}px) scale(1.06)`;
+    const s = document.elementsFromPoint(last.x, last.y).map(k => k.closest('#add-shops [data-shop]')).find(Boolean);
+    over = s && s.dataset.shop !== shop ? s : null;
+    $('add-shops').querySelectorAll('[data-shop]').forEach(k => k.classList.toggle('drop', k === over));
+  };
+  // 端まで持っていくと、一覧が動く
+  const tick = () => { const b = box.getBoundingClientRect(), d = last.y > b.bottom - 32 ? 6 : last.y < b.top + 24 && last.y > b.top - 24 ? -6 : 0; if (d) { box.scrollTop += d; place(); } raf = requestAnimationFrame(tick); };
+  const move = e => { last = {x:e.clientX, y:e.clientY}; place(); };
+  const end = () => {
+    cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+    dragging = null; if (over) i.shop = over.dataset.shop; renderAll();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); raf = requestAnimationFrame(tick);
+}
+$('open-add').addEventListener('click', () => { editing = false; openAdd(); });
+
+function renderAll() { save(); renderShops(); renderMain(); renderAdd(); }
+
+// ---- 保存（この iPhone の中だけ） ----
+// v1.x の記録（OLD_KEY）は読むだけで、書きかえない（控えとしてそのまま残す）
+const KEY = 'ouchi-chou-v2', OLD_KEY = 'ouchi-chou';
+const isShop = x => SHOPS.some(([s]) => s === x);
+// 今の形（v:4）と、v1.x の形のどちらも読む。v1.x からは名前だけを引き継ぎ、日用品は薬局、ほかはスーパーに入れて、仲間ごとに並べる
+function fromData(d) {
+  if (!d || !Array.isArray(d.items)) throw new Error('控えの形が違う');
+  const seen = new Set(), items = [];
+  d.items.forEach(r => {
+    const name = r && typeof r.name === 'string' ? r.name.trim() : ''; if (!name || seen.has(name)) return;
+    seen.add(name);
+    if (d.v >= 4) {
+      const want = !!r.want, pin = want && !!r.pin;
+      items.push({...it(name, want, pin, isShop(r.shop) ? r.shop : 'スーパー'), checked:want && !!r.checked, hot:pin && !!r.hot});
+    } else items.push(it(name, false, false, r.aisle === '日用品' || r.place === '日用品' ? '薬局' : 'スーパー'));
+  });
+  if (!(d.v >= 4)) { const order = Object.keys(ART), at = i => { const n = order.indexOf(kind(i.name)); return n < 0 ? order.length : n; }; items.sort((a, b) => at(a) - at(b)); }
+  return {items};
+}
+const toData = () => ({v:4, items:S.items.map(({id, ...r}) => r)});
+function load() {
+  for (const key of [KEY, OLD_KEY]) {
+    try { const d = JSON.parse(localStorage.getItem(key)); if (d) return fromData(d); } catch (e) {}
+  }
+  return {items:Object.entries(FIRST).flatMap(([s, names]) => names.map(n => it(n, false, false, s)))};
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(toData())); } catch (e) { say = '保存できない…'; }
+}
+
+// キーボードが出ている間は、見えている広さに画面を合わせる（足す欄と、飛んでいく先が隠れないように）
+const vv = window.visualViewport;
+function fit() {
+  const kb = vv.scale < 1.05 && innerHeight - vv.height > 120, st = $('app').style;
+  $('app').classList.toggle('kb', kb);
+  st.top = kb ? vv.offsetTop + 'px' : ''; st.bottom = kb ? 'auto' : ''; st.height = kb ? vv.height + 'px' : '';
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 
 // ---- はじめ ----
-$('ver').textContent = `ロコのおうち帳 v${VERSION}`;
-const first = load();
+S = load();
 renderAll();
-showView(first ? 'home' : 'shop');
-if (first) toast('まず「おうち」で、今ある数を入れてね');
-openAsk();
-// 戻ってきたら描き直す（日付が変わっているかも）。5分以上あけたら、開き直したのと同じに扱う
-let hiddenAt = 0;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); return; }
-  const reopen = Date.now() - hiddenAt >= 5 * 60 * 1000;
-  if (reopen) { hidden = []; buyLater = false; }
-  renderAll();
-  if (reopen) openAsk();
-});
-
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>

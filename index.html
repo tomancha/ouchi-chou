@@ -135,7 +135,6 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 .pick { display:flex; flex-direction:column; align-items:center; gap:0; width:100%; height:80px; padding:4px 2px 0; border:2px solid var(--line); border-radius:var(--r-m); background:#fff; color:var(--ink); font:700 14px/1.2 var(--sans); letter-spacing:0; overflow-wrap:anywhere; cursor:pointer; touch-action:manipulation; transition:transform var(--d-press) var(--e-std), background var(--d-press) var(--e-std); }
 .pick-i { flex-shrink:0; width:36px; height:36px; }
 .pick-i svg { display:block; width:36px; height:36px; }
-.pick-i.letter { border:1px solid #e8d3ae; border-radius:var(--r-full); background:#fff3dd; color:#4a3426; font-size:17px; line-height:34px; }
 .pick-n { flex:1; display:flex; align-items:center; text-align:center; }
 /* 長押しで選択や拡大が出ないようにする */
 .pick-w, .srow, .shop-tab { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
@@ -186,7 +185,7 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 </div>
 
 <script>
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const $ = id => document.getElementById(id);
 // ロコの顔のドット絵
 const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
@@ -370,6 +369,7 @@ function openBackup(note = '') {
 const plate = x => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff3dd" stroke="#e8d3ae"/><g stroke="#4a3426" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${x}</g></svg>`;
 const ART = {
   VEG:'<path d="M8 22c-3-4 0-9 4-8 0-5 6-7 9-4 4-3 9 0 9 4 4 0 5 5 3 8z" fill="#7cc46b"/><path d="M14 21c0-3 1-5 3-7M24 20c0-3-1-5-2-6" fill="none" stroke="#4f9a48" stroke-width="1.4"/><path d="M21 22l7-13c1.500-1.500 4 0 3.500 2L27 23z" fill="#f28c38"/><circle cx="15" cy="20" r="5" fill="#e2503f"/><path d="M6 22h28c0 7-5 11-14 11S6 29 6 22z" fill="#e8bd82"/><path d="M10 26c1 2 3 3.500 5 4" fill="none" stroke="#fbe3bd" stroke-width="1.4"/>',
+  MUSH:'<path d="M13 13Q13 22 16.5 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M13 13Q13 22 16.5 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M8.8 14c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M27 13Q27 22 23.5 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M27 13Q27 22 23.5 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M22.8 14c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M20 9.5Q20 18.5 20 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M20 9.5Q20 18.5 20 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M15.8 10.5c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M8.5 19Q8.5 28 15 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M8.5 19Q8.5 28 15 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M4.3 20c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M31.5 19Q31.5 28 25 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M31.5 19Q31.5 28 25 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M27.3 20c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M16 17.5Q16 26.5 18 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M16 17.5Q16 26.5 18 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M11.8 18.5c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M24.5 17.5Q24.5 26.5 22 32" fill="none" stroke="#4a3426" stroke-width="4.8"/><path d="M24.5 17.5Q24.5 26.5 22 32" fill="none" stroke="#fbf1dc" stroke-width="2.4"/><path d="M20.3 18.5c0-6 8.400-6 8.400 0-1.600 1.300-6.800 1.300-8.400 0z" fill="#b07c48"/><path d="M13.500 30h13c.8 0 1 3.500-.5 4H14c-1.500-.5-1.300-4-.5-4z" fill="#fbf1dc"/>',
   MEAT:'<path d="M7 20c0-7 7-12 15-11 7 1 12 6 11 12-1 7-6 10-12 9-4-.6-4-4-7-4-4 0-7-2-7-6z" fill="#fbe3d3"/><path d="M10 19.500c1-5 6-8 12-7.500 5 .5 8.500 4 8 8.500-.5 4.500-4 7-8 6.500-3-.5-3.500-4-8-4-3 0-4.500-1.500-4-3.500z" fill="#e2604f" stroke="none"/><path d="M14 19c1-2 3-3 5-3.300M20 23.500c2 1 4 .7 5.500-.5" fill="none" stroke="#f6aa9b" stroke-width="1.8"/><circle cx="25" cy="17" r="2.6" fill="#fffaf0"/>',
   EGG:'<path d="M25 10c4 0 8 7 8 12a8 8 0 0 1-16 0c0-5 4-12 8-12z" fill="#fffaf0"/><path d="M15 13c4 0 8 7 8 11.500a8 8 0 0 1-16 0C7 20 11 13 15 13z" fill="#e9b27a"/><path d="M11 22c.4-2 1.200-3.500 2.300-4.700" fill="none" stroke="#f8d8b2" stroke-width="1.8"/>',
   SOY:'<path d="M20 20L31 8c1-1 2.500-.5 3 1l2 13c0 1-1 2-2 2z" fill="#eeb04e"/><path d="M5 14l10-5 10 5v9l-10 5-10-5z" fill="#fffaf0"/><path d="M15 19l10-5v9l-10 5z" fill="#e6dfcc"/><path d="M5 14l10 5 10-5M15 19v9" fill="none" stroke="#4a3426" stroke-width="1.4"/><ellipse cx="18" cy="30" rx="3.800" ry="3" fill="#b9793a"/><ellipse cx="26" cy="30" rx="3.800" ry="3" fill="#b9793a"/><ellipse cx="22" cy="26.5" rx="3.800" ry="3" fill="#b9793a"/><ellipse cx="30" cy="26.5" rx="3.800" ry="3" fill="#b9793a"/>',
@@ -380,16 +380,20 @@ const ART = {
   DAIRY:'<path d="M9 15l3-6h9l3 6v16H9z" fill="#fffaf0"/><path d="M9 20h15v6H9z" fill="#6db3d9"/><path d="M9 15h15" fill="none" stroke="#4a3426" stroke-width="1.4"/><path d="M17 27l14-8c3 1 4 4 4 8v5H17z" fill="#f8d24a"/><path d="M17 27h18" fill="none" stroke="#4a3426" stroke-width="1.4"/><circle cx="23" cy="30" r="1.2" fill="#e0a92c"/><circle cx="30" cy="29.5" r="1.2" fill="#e0a92c"/>',
   SEASON:'<path d="M10 13h5v4c0 2 3 3 3 6v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7c0-3 3-4 3-6z" fill="#6b3a20"/><path d="M9.500 8h6v5h-6z" fill="#d9584a"/><path d="M7 23h11v5H7z" fill="#fdeecb"/><path d="M21 17h11l1.500 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2z" fill="#fffaf0"/><path d="M21 17c0-7 11-7 11 0z" fill="#9db4bd"/><circle cx="24.5" cy="14.5" r="0.7" fill="#4a3426"/><circle cx="28.5" cy="14.5" r="0.7" fill="#4a3426"/>',
   POT:'<path d="M15 11c-1.500-2 1.500-3 0-5M21 11c-1.500-2 1.500-3 0-5M27 11c-1.500-2 1.500-3 0-5" fill="none" stroke="#b9a48c" stroke-width="1.8"/><path d="M8 19c0-6 24-6 24 0z" fill="#f0a03c"/><circle cx="16" cy="17" r="2" fill="#e2503f"/><circle cx="23" cy="17" r="2" fill="#7cc46b"/><path d="M4 19h32v3h-3v6c0 3-2 5-5 5H12c-3 0-5-2-5-5v-6H4z" fill="#5b7f95"/><path d="M11 24v4" fill="none" stroke="#9cbccc" stroke-width="1.8"/>',
+  COLD:'<path d="M20 20L20.0 6.0M15.8 7.4L20.0 11.4L24.2 7.4M20 20L32.1 13.0M28.8 10.1L27.4 15.7L33.0 17.3M20 20L32.1 27.0M33.0 22.7L27.4 24.3L28.8 29.9M20 20L20.0 34.0M24.2 32.6L20.0 28.6L15.8 32.6M20 20L7.9 27.0M11.2 29.9L12.6 24.3L7.0 22.7M20 20L7.9 13.0M7.0 17.3L12.6 15.7L11.2 10.1" fill="none" stroke="#4a3426" stroke-width="5"/><path d="M20 20L20.0 6.0M15.8 7.4L20.0 11.4L24.2 7.4M20 20L32.1 13.0M28.8 10.1L27.4 15.7L33.0 17.3M20 20L32.1 27.0M33.0 22.7L27.4 24.3L28.8 29.9M20 20L20.0 34.0M24.2 32.6L20.0 28.6L15.8 32.6M20 20L7.9 27.0M11.2 29.9L12.6 24.3L7.0 22.7M20 20L7.9 13.0M7.0 17.3L12.6 15.7L11.2 10.1" fill="none" stroke="#7fcdf2" stroke-width="2.4"/>',
   CAN:'<path d="M20 11h14v17H20z" fill="#6db3d9"/><ellipse cx="27" cy="11" rx="7" ry="2.500" fill="#dfe6e8"/><path d="M7 16h16v15H7z" fill="#d9584a"/><path d="M7 21h16v5H7z" fill="#fdeecb"/><ellipse cx="15" cy="16" rx="8" ry="3" fill="#dfe6e8"/><ellipse cx="15" cy="16" rx="2.500" ry="1" fill="#fffaf0"/>',
   SNACK:'<path d="M17 6l2 1.500 2-1.500 2 1.500 2-1.500 2 1.500 2-1.500 2 1.500 2-1.500-1 5 1 14H17l1-14z" fill="#e2503f"/><ellipse cx="25" cy="14.500" rx="5" ry="3.600" fill="#f8d24a"/><path d="M22.500 15c1.500-1.500 3.500-1.500 5 0" fill="none" stroke="#c9962a" stroke-width="1.4"/><circle cx="13" cy="23" r="8" fill="#e5ac63"/><circle cx="10" cy="20" r="1.3" fill="#6b3a20"/><circle cx="15.5" cy="20.5" r="1.3" fill="#6b3a20"/><circle cx="11" cy="25.5" r="1.3" fill="#6b3a20"/><circle cx="16" cy="26" r="1.3" fill="#6b3a20"/><circle cx="26" cy="27" r="7.5" fill="#d08a3e"/><path d="M22.500 24h7v10.300c-2.300.6-4.700.6-7 0z" fill="#2c4436"/><path d="M20.500 24c.6-1.200 1.500-2 2.500-2.500" fill="none" stroke="#f0c07c" stroke-width="1.8"/>',
   DRINK:'<path d="M10 12h6l2 5v14a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V17z" fill="#a8d46f"/><path d="M10 7h6v5h-6z" fill="#fffaf0"/><path d="M8 20h10v6H8z" fill="#fffaf0"/><path d="M21 16h12l-2 17h-8z" fill="#f59a35"/><path d="M21 16h12l-.500 4h-11z" fill="#fdeecb"/><path d="M27 16l2-8h3" fill="none" stroke="#d9584a" stroke-width="2"/>',
   SAKE:'<path d="M22 16h7c4 0 4 10 0 10h-3" fill="none"/><path d="M7 14h16v18H7z" fill="#f5b83d"/><path d="M12 20v8M18 20v8" fill="none" stroke="#fbe09a" stroke-width="2"/><path d="M6 15c-1-4 3-5 5-4 1-3 6-3 7 0 3-1 6 1 5 4z" fill="#fffaf0"/><path d="M27 10h8c1 7-1 10-4 10s-5-3-4-10z" fill="#a8324a"/><path d="M31 20v11M28 32h6" fill="none" stroke="#4a3426" stroke-width="1.4"/>',
+  OTHER:'<circle cx="20" cy="20" r="9" fill="#ffffff"/><circle cx="20" cy="20" r="5.500" fill="#e9f1f5" stroke="#b9c8d0"/><path d="M7 10v5.500M4.700 10v4c0 3 4.600 3 4.600 0v-4M7 16v15" fill="none" stroke="#4a3426" stroke-width="1.9"/><path d="M32 31V10c3 1.500 3.800 6.500 3 11.500h-3" fill="#c5d2d9"/><path d="M32 21.500V31" fill="none" stroke="#4a3426" stroke-width="2.2"/>',
   DAILY:'<path d="M9 17h11v14a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="#7fc7b8"/><path d="M12 12h5v5h-5z" fill="#fffaf0"/><path d="M14.500 12V8H9" fill="none" stroke="#4a3426" stroke-width="2"/><path d="M9 22h11v5H9z" fill="#fffaf0"/><path d="M19 20h13v13H19z" fill="#fffaf0"/><ellipse cx="25.500" cy="20" rx="6.500" ry="3" fill="#fffaf0"/><ellipse cx="25.500" cy="20" rx="2" ry="1" fill="#c9a27a"/>',
   MED:'<g transform="rotate(-35 17 17)"><path d="M7 12.500h10v9H7a4.500 4.500 0 0 1 0-9z" fill="#e2503f"/><path d="M17 12.500h10a4.500 4.500 0 0 1 0 9H17z" fill="#fffaf0"/></g><circle cx="27" cy="27" r="5.5" fill="#f8d24a"/><path d="M23.500 27h7" fill="none" stroke="#4a3426" stroke-width="1.4"/>',
+  GOODS:'<path d="M6 16l14 5v13L6 28.500z" fill="#d9a872"/><path d="M34 16l-14 5v13l14-5.500z" fill="#c08d56"/><path d="M6 16l14-5 14 5-14 5z" fill="#8f6238"/><path d="M6 16l14 5-4 4.500L2.500 20z" fill="#e8bf8e"/><path d="M34 16l-14 5 4 4.500L37.500 20z" fill="#e8bf8e"/><path d="M6 16l14-5-3.500-4L3 11.500z" fill="#e8bf8e"/><path d="M34 16l-14-5 3.500-4L37 11.500z" fill="#e8bf8e"/>',
 };
 const ICONS = Object.entries({
-  VEG:'野菜|さらだ|にんじん|人参|玉ねぎ|たまねぎ|玉葱|ねぎ|葱|小松菜|ほうれん草|きゃべつ|白菜|れたす|水菜|ちんげん菜|にら|もやし|大根|ごぼう|れんこん|おくら|豆苗|かぼちゃ|じゃがいも|じゃが芋|さつまいも|さつま芋|里芋|とまと|きゅうり|なす|茄子|ぴーまん|ぱぷりか|ぶろっこりー|とうもろこし|こーん|あぼかど|にんにく|しょうが|生姜|きのこ|しめじ|えのき|しいたけ|椎茸|まいたけ|えりんぎ|大葉|唐辛子',
-  MEAT:'肉|豚|牛|鶏|ささみ|はむ|べーこん|そーせーじ|ういんなー|みんち|からあげ|唐揚げ',
+  VEG:'野菜|にんじん|人参|玉ねぎ|たまねぎ|玉葱|ねぎ|葱|小松菜|ほうれん草|きゃべつ|白菜|れたす|水菜|ちんげん菜|にら|もやし|大根|ごぼう|れんこん|おくら|豆苗|かぼちゃ|じゃがいも|じゃが芋|さつまいも|さつま芋|里芋|とまと|きゅうり|なす|茄子|ぴーまん|ぱぷりか|ぶろっこりー|とうもろこし|こーん|あぼかど|にんにく|しょうが|生姜|大葉|唐辛子|菜の花',
+  MUSH:'きのこ|しめじ|えのき|しいたけ|椎茸|まいたけ|舞茸|えりんぎ|なめこ|まっしゅるーむ|きくらげ',
+  MEAT:'肉|豚|牛|鶏|ささみ|はむ|べーこん|そーせーじ|ういんなー|みんち',
   EGG:'卵|たまご|玉子',
   SOY:'豆|豆腐|納豆|油揚げ|油あげ|厚揚げ|厚あげ|おから|枝豆',
   FISH:'魚|鮭|さば|鯖|まぐろ|さんま|いわし|ぶり|しらす|刺身|えび|海老|ちくわ|かまぼこ|かにかま|あさり',
@@ -397,30 +401,42 @@ const ICONS = Object.entries({
   CARB:'米|ご飯|ごはん|おにぎり|ぱん|ろーる|うどん|らーめん|らー麺|そば|そうめん|麺|ぬーどる|ぱすた|すぱげてぃ|すぱげってぃ|まかろに|もち|餅|しりある|ふれーく|ぐらのーら',
   FRUIT:'果物|ふるーつ|べりー|いちご|苺|みかん|おれんじ|ばなな|りんご|れもん|ぶどう|桃|梨|柿|すいか|めろん|きうい|ぱいなっぷる|ぱいん',
   DAIRY:'牛乳|豆乳|よーぐると|ちーず|ばたー|まーがりん|生くりーむ',
-  SEASON:'塩|砂糖|醤油|しょうゆ|味噌|みそ|みりん|料理酒|酢|そーす|けちゃっぷ|まよねーず|どれっしんぐ|つゆ|だし|こしょう|胡椒|わさび|からし|油|おいる|ごま|豆板醤|粉|ふりかけ|こんそめ|素|はちみつ|じゃむ|ぴーなっつばたー',
-  POT:'かれー|しちゅー|るー|すーぷ|みそ汁|味噌汁|餃子|ぎょうざ|焼売|しゅうまい|春巻き|惣菜|おでん|鍋|きむち',
+  SEASON:'塩|砂糖|醤油|しょうゆ|味噌|みそ|みりん|料理酒|酢|そーす|けちゃっぷ|まよねーず|どれっしんぐ|つゆ|だし|こしょう|胡椒|わさび|からし|油|おいる|ごま|豆板醤|粉|ふりかけ|こんそめ|鰹節|かつお節|かつおぶし|花かつお|素|はちみつ|じゃむ|ぴーなっつばたー',
+  POT:'かれー|しちゅー|るー|すーぷ|みそ汁|味噌汁|餃子|ぎょうざ|焼売|しゅうまい|春巻き|おでん|鍋|きむち',
+  OTHER:'惣菜|さらだ|きんぴら|煮物|煮しめ|おひたし|お浸し|和え|なむる|ころっけ|からあげ|唐揚げ|天ぷら|とんかつ|めんちかつ|ふらい|弁当',
   CAN:'缶|缶詰|水煮|味噌煮|みそ煮|つな',
   SNACK:'お菓子|おかし|ちょこ|あいす|けーき|ぷりん|ぜりー|どーなつ|どーなっつ|くっきー|びすけっと|せんべい|煎餅|ちっぷす|ぽてち|ぐみ|なっつ|あーもんど',
   DRINK:'飲料|飲み物|水|炭酸|茶|じゅーす|こーら|こーひー|こーひー豆|紅茶|甘酒',
   SAKE:'酒|びーる|ういすきー|はいぼーる|わいん|焼酎|ちゅーはい|さわー',
   DAILY:'洗剤|柔軟剤|漂白剤|しゃんぷー|りんす|こんでぃしょなー|とりーとめんと|そーぷ|石けん|石鹸|せっけん|化粧水|乳液|日焼け止め|はんどくりーむ|歯ぶらし|歯みがき|歯磨き|歯みがき粉|歯磨き粉|てぃっしゅ|ぺーぱー|すぽんじ|ごみ袋|電池|らっぷ|ほいる|ふらいぱん',
+  GOODS:'花|花束|ぺん|えんぴつ|鉛筆|のーと|はさみ|てーぷ|封筒|電球|靴下|たおる|傘|線香|らいたー|ばけつ|はんがー|ぺっとふーど|きゃっとふーど|どっぐふーど|猫砂',
   MED:'薬|目薬|さぷり|びたみん|ぷろていん|絆創膏|ばんそうこう|ますく|湿布',
 }).flatMap(([e, w]) => w.split('|').map(x => [e, new RegExp(x, 'g')]));
 // カタカナもひらがなにそろえて、名前のいちばん後ろにある言葉で決める（「さばの水煮」は水煮、「とまとじゅーす」はじゅーす）。同じ所で終わるなら長い言葉
-// 名前から、仲間（ART の名前）を決める。分からないときは空
-const kind = name => {
-  const n = name.normalize('NFKC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+const hira = t => t.normalize('NFKC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+// 名前から、仲間（ART の名前）を決める。「冷凍」と付く物は全部冷凍、分からない物は、スーパーなら食べ物のその他（OTHER）、薬局なら物のその他（GOODS）
+const kind = ({name, shop}) => {
+  if (/冷凍|れいとう/.test(name)) return 'COLD';
+  const n = hira(name);
   let hit = null;
   for (const [e, re] of ICONS) for (const m of n.matchAll(re)) {
     const end = m.index + m[0].length;
     if (!hit || end > hit.end || (end === hit.end && m[0].length > hit.len)) hit = {e, end, len:m[0].length};
   }
-  return hit ? hit.e : '';
+  return hit ? hit.e : shop === '薬局' ? 'GOODS' : 'OTHER';
 };
-const icon = name => {
-  const k = kind(name);
-  return k ? `<span class="pick-i">${plate(ART[k])}</span>` : `<span class="pick-i letter">${esc([...name][0])}</span>`;
-};
+const icon = i => `<span class="pick-i">${plate(ART[kind(i)])}</span>`;
+// あいうえお順に並べるための読み。漢字は、買い物でよく使う言葉だけ読みを持つ
+const YOMI = Object.entries({玉葱:'たまねぎ', 玉ねぎ:'たまねぎ', 人参:'にんじん', 小松菜:'こまつな', 白菜:'はくさい', 水菜:'みずな', 大根:'だいこん', 長ねぎ:'ながねぎ', 青ねぎ:'あおねぎ', 切り干し:'きりぼし', 豆苗:'とうみょう', 里芋:'さといも', 大葉:'おおば', 生姜:'しょうが', 茄子:'なす', 椎茸:'しいたけ', 舞茸:'まいたけ',
+  豚:'ぶた', 牛乳:'ぎゅうにゅう', 牛:'ぎゅう', 鶏肉:'とりにく', 鶏:'とり', 合いびき:'あいびき', 肉:'にく', 卵:'たまご', 玉子:'たまご', 豆腐:'とうふ', 木綿:'もめん', 絹:'きぬ', 納豆:'なっとう', ひき割り:'ひきわり', 油揚げ:'あぶらあげ', 厚揚げ:'あつあげ', 豆乳:'とうにゅう', 枝豆:'えだまめ', 鮭:'さけ', 鯖:'さば', 海老:'えび', 刺身:'さしみ', 魚:'さかな', 昆布:'こんぶ', 海苔:'のり', 海藻:'かいそう',
+  お米:'おこめ', 米:'こめ', ご飯:'ごはん', 食パン:'しょくぱん', 食ぱん:'しょくぱん', 餅:'もち', 味噌:'みそ', 醤油:'しょうゆ', 砂糖:'さとう', 塩:'しお', 酢:'す', 胡椒:'こしょう', 料理酒:'りょうりしゅ', 小麦粉:'こむぎこ', 片栗粉:'かたくりこ', 粉:'こ', 油:'あぶら', 素:'もと', 水煮:'みずに', 缶:'かん', 餃子:'ぎょうざ', 惣菜:'そうざい', 煮物:'にもの', 唐揚げ:'からあげ', 冷凍:'れいとう',
+  麦茶:'むぎちゃ', 緑茶:'りょくちゃ', 紅茶:'こうちゃ', 茶:'ちゃ', 炭酸水:'たんさんすい', 水:'みず', 日本酒:'にほんしゅ', 焼酎:'しょうちゅう', 酒:'さけ', 煎餅:'せんべい', お菓子:'おかし',
+  洗濯:'せんたく', 食器用:'しょっきよう', 洗剤:'せんざい', 柔軟剤:'じゅうなんざい', 歯磨き:'はみがき', 歯:'は', 石鹸:'せっけん', 石けん:'せっけん', 化粧水:'けしょうすい', 目薬:'めぐすり', 風邪薬:'かぜぐすり', 薬:'くすり', 絆創膏:'ばんそうこう', 電池:'でんち', 袋:'ふくろ'}).sort((a, b) => b[0].length - a[0].length);
+const yomi = name => { let n = hira(name); for (const [k, y] of YOMI) n = n.replaceAll(k, y); return n; };
+const byYomi = (a, b) => yomi(a.name).localeCompare(yomi(b.name), 'ja');
+const rank = i => Object.keys(ART).indexOf(kind(i));
+// 仲間ごとにまとめて、仲間の中はあいうえお順
+const sorted = items => [...items].sort((a, b) => rank(a) - rank(b) || byYomi(a, b));
 
 // ---- ＋：いつも買う物のボタンを、ポンポン押す。長押しで、スマホのアプリのように整理できる ----
 function openAdd() {
@@ -468,7 +484,7 @@ function startEdit() {
 function renderAdd() {
   if (!$('picks')) return;
   addHead();
-  $('picks').innerHTML = here().map(i => `<div class="pick-w" data-pick="${i.id}"><button class="pick" aria-pressed="${i.want}">${icon(i.name)}<span class="pick-n">${esc(i.name)}</span></button>${editing ? xBtn(i) : ''}</div>`).join('');
+  $('picks').innerHTML = here().map(i => `<div class="pick-w" data-pick="${i.id}"><button class="pick" aria-pressed="${i.want}">${icon(i)}<span class="pick-n">${esc(i.name)}</span></button>${editing ? xBtn(i) : ''}</div>`).join('');
 }
 // 押した物・着地した物の絵が、ぴょこんと跳ねる
 function hop(id) {
@@ -494,10 +510,11 @@ function flyIn(id) {
     now.animate([{transform:'scale(1.08,0.86)'}, {transform:'scale(0.96,1.06)', offset:0.45}, {transform:'none'}], {duration:240, easing:'ease-out'}); hop(id);
   };
 }
-// 新しい物は、同じ店の同じ仲間のうち、いちばん後ろの物の隣に入れる。仲間がいないときは最後
+// 新しい物は、同じ店の同じ仲間の中の、あいうえお順の所に入れる。仲間がいないときは最後（その他よりは前）
 function addNear(i) {
-  const k = kind(i.name), near = k && S.items.findLast(x => x.shop === i.shop && kind(x.name) === k);
-  if (near) S.items.splice(S.items.indexOf(near) + 1, 0, i); else S.items.push(i);
+  const list = S.items.filter(x => x.shop === i.shop), mates = list.filter(x => kind(x) === kind(i));
+  const next = mates.length ? mates.find(x => byYomi(x, i) > 0) : list.find(x => ['OTHER', 'GOODS'].includes(kind(x)) && rank(x) > rank(i));
+  if (next) S.items.splice(S.items.indexOf(next), 0, i); else if (mates.length) S.items.splice(S.items.indexOf(mates.at(-1)) + 1, 0, i); else S.items.push(i);
 }
 // ほかのボタンが、すっと動いて場所を空ける
 function shift(change) {
@@ -550,7 +567,7 @@ function renderAll() { save(); renderShops(); renderMain(); renderAdd(); }
 // v1.x の記録（OLD_KEY）は読むだけで、書きかえない（控えとしてそのまま残す）
 const KEY = 'ouchi-chou-v2', OLD_KEY = 'ouchi-chou';
 const isShop = x => SHOPS.some(([s]) => s === x);
-// 今の形（v:4）と、v1.x の形のどちらも読む。v1.x からは名前だけを引き継ぎ、日用品は薬局、ほかはスーパーに入れて、仲間ごとに並べる
+// 今の形（v:5）・v2.0.0 の形（v:4）・v1.x の形のどれも読む。v1.x からは名前だけを引き継ぎ、日用品は薬局、ほかはスーパーに入れる
 function fromData(d) {
   if (!d || !Array.isArray(d.items)) throw new Error('控えの形が違う');
   const seen = new Set(), items = [];
@@ -562,15 +579,15 @@ function fromData(d) {
       items.push({...it(name, want, pin, isShop(r.shop) ? r.shop : 'スーパー'), checked:want && !!r.checked, hot:pin && !!r.hot});
     } else items.push(it(name, false, false, r.aisle === '日用品' || r.place === '日用品' ? '薬局' : 'スーパー'));
   });
-  if (!(d.v >= 4)) { const order = Object.keys(ART), at = i => { const n = order.indexOf(kind(i.name)); return n < 0 ? order.length : n; }; items.sort((a, b) => at(a) - at(b)); }
-  return {items};
+  // v:5 より前の記録は、開いたときに1回だけ並べ直す。そのあとは、動かした順のまま
+  return {items:d.v >= 5 ? items : sorted(items)};
 }
-const toData = () => ({v:4, items:S.items.map(({id, ...r}) => r)});
+const toData = () => ({v:5, items:S.items.map(({id, ...r}) => r)});
 function load() {
   for (const key of [KEY, OLD_KEY]) {
     try { const d = JSON.parse(localStorage.getItem(key)); if (d) return fromData(d); } catch (e) {}
   }
-  return {items:Object.entries(FIRST).flatMap(([s, names]) => names.map(n => it(n, false, false, s)))};
+  return {items:sorted(Object.entries(FIRST).flatMap(([s, names]) => names.map(n => it(n, false, false, s))))};
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(toData())); } catch (e) { say = '保存できない…'; }
@@ -588,7 +605,7 @@ if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit)
 // ---- はじめ ----
 S = load();
 renderAll();
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>

@@ -185,28 +185,28 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 </div>
 
 <script>
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const $ = id => document.getElementById(id);
-// ロコの顔のドット絵
-const ROCO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
-  const P = {o:'#3a2418',b:'#c98f5a',r:'#D97757',p:'#ef8f8f',e:'#2a1c14',w:'#ffffff',m:'#f1d3b2',n:'#8a5a3a'};
+// ロコの顔のドット絵（ビーバー。15×16マス。メモ箱の web/loco.js・favicon.svg と同じ絵）
+const ROCO = '<svg viewBox="-0.5 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
+  const P = {k:'#3a2418',b:'#b57a48',n:'#8a5a3a',m:'#f1d3b2',t:'#fffaf0',p:'#ef8f8f',e:'#2a1c14',w:'#ffffff'};
   const rows = [
-    '...oo......oo...',
-    '..obbo.rr.obbo..',
-    '..obpbo.r.obpbo.',
-    '...obbbbbbbbbo..',
-    '..obbbbbbbbbbbo.',
-    '..obbbbbbbbbbbo.',
-    '..obewbbbbewbbo.',
-    '..obeebbbbeebbo.',
-    '..opbbbbbbbbbpo.',
-    '...obbbbbbbbbo..',
-    '...ommmmmmmmo...',
-    '..ommnmmmmnmo...',
-    '..ommmmmmmmmo...',
-    '..ommmoooommo...',
-    '...ommmmmmmo....',
-    '....oooooooo....'];
+    '..kk.......kk..',
+    '.kbbkkkkkkkbbk.',
+    '.kbnbbbbbbbnbk.',
+    '..kbbbbbbbbbk..',
+    '.kbbbbbbbbbbbk.',
+    '.kbbbbbbbbbbbk.',
+    '.kbbewbbbewbbk.',
+    '.kbbeebbbeebbk.',
+    '.kbbbbkkkbbbbk.',
+    'kbpmmmkkkmmmpbk',
+    'kbmmmmmkmmmmmbk',
+    'kbmmkkkkkkkmmbk',
+    '.kmmkttnttkmmk.',
+    '.kkmkttnttkmkk.',
+    '...kkttnttkk...',
+    '....kkkkkkk....'];
   let s = '';
   rows.forEach((row, y) => [...row].forEach((c, x) => { if (P[c]) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`; }));
   return s;

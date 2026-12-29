@@ -1,26 +1,26 @@
-# アイコンを作る：うすい緑の背景に、ロコの顔（ドット絵）と、右下に家の印
+# アイコンを作る：うすい緑の背景に、ロコの顔（ビーバーのドット絵）と、右下に家の印
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-P = {'o': '#3a2418', 'b': '#c98f5a', 'r': '#D97757', 'p': '#ef8f8f', 'e': '#2a1c14',
-     'w': '#ffffff', 'm': '#f1d3b2', 'n': '#8a5a3a'}
+P = {'k': '#3a2418', 'b': '#b57a48', 'n': '#8a5a3a', 'm': '#f1d3b2', 't': '#fffaf0',
+     'p': '#ef8f8f', 'e': '#2a1c14', 'w': '#ffffff'}
 FACE = [
-    '...oo......oo...',
-    '..obbo.rr.obbo..',
-    '..obpbo.r.obpbo.',
-    '...obbbbbbbbbo..',
-    '..obbbbbbbbbbbo.',
-    '..obbbbbbbbbbbo.',
-    '..obewbbbbewbbo.',
-    '..obeebbbbeebbo.',
-    '..opbbbbbbbbbpo.',
-    '...obbbbbbbbbo..',
-    '...ommmmmmmmo...',
-    '..ommnmmmmnmo...',
-    '..ommmmmmmmmo...',
-    '..ommmoooommo...',
-    '...ommmmmmmo....',
-    '....oooooooo....']
+    '..kk.......kk..',
+    '.kbbkkkkkkkbbk.',
+    '.kbnbbbbbbbnbk.',
+    '..kbbbbbbbbbk..',
+    '.kbbbbbbbbbbbk.',
+    '.kbbbbbbbbbbbk.',
+    '.kbbewbbbewbbk.',
+    '.kbbeebbbeebbk.',
+    '.kbbbbkkkbbbbk.',
+    'kbpmmmkkkmmmpbk',
+    'kbmmmmmkmmmmmbk',
+    'kbmmkkkkkkkmmbk',
+    '.kmmkttnttkmmk.',
+    '.kkmkttnttkmkk.',
+    '...kkttnttkk...',
+    '....kkkkkkk....']
 # 家の印（g=緑の屋根と壁、w=白の窓、d=戸）
 HOUSE = [
     '...g...',
@@ -61,6 +61,6 @@ def draw(size):
 out = Path(__file__).parent / 'icons'
 out.mkdir(exist_ok=True)
 for name, size in [('apple-touch-icon.png', 180), ('icon-192.png', 192), ('icon-512.png', 512)]:
-    big = draw(GRID * 40).resize((size, size), Image.NEAREST)
+    big = draw(GRID * 40).resize((size, size), Image.BOX)
     big.save(out / name)
 print('ok')

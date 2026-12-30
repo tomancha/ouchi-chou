@@ -82,7 +82,7 @@ textarea { resize:vertical; }
 .shop-tab { display:flex; align-items:center; justify-content:center; gap:var(--s1); min-height:44px; border:0; border-radius:var(--r-m); background:none; color:var(--ink-2); font:700 16px/1 var(--sans); cursor:pointer; touch-action:manipulation; }
 .shop-tab[aria-pressed="true"] { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,0.2); }
 .shop-n { min-width:20px; padding:0 6px; border-radius:var(--r-full); background:var(--ink); color:#fff; font:700 14px/20px var(--sans); }
-.srow.hot:not(.on) { margin:0 calc(var(--s3) * -1); padding-left:var(--s3); padding-right:var(--s3); background:#ebf8f0; }
+.srow.hot:not(.on) { margin:0 calc(var(--s3) * -1); padding-left:var(--s3); padding-right:var(--s3); background:#fff6e3; }
 html, body { height:100%; margin:0; }
 body { background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.7; letter-spacing:0.02em; -webkit-text-size-adjust:100%; overscroll-behavior:none; }
 /* 高さで決めず、画面の上下の端に貼りつける（ホーム画面から開くと、iPhone が時計の欄の分まで高さに入れてずれるため） */
@@ -101,7 +101,8 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 .peek svg { width:100%; height:100%; image-rendering:pixelated; }
 .scene.heavy .peek { animation:wobble 500ms var(--e-std) 2; }
 .bubble { position:absolute; top:20px; left:calc(50% + 60px); margin:0; padding:var(--s1) 12px; border-radius:var(--r-l) var(--r-l) var(--r-l) var(--r-s); background:#fff; color:var(--ink); font-size:14px; font-weight:700; line-height:1.6; white-space:nowrap; }
-.bag { --fat:0; position:relative; margin:0 calc(28px - 28px * var(--fat)); border:3px solid var(--edge); border-radius:10px 10px calc(20px + 16px * var(--fat)) calc(20px + 16px * var(--fat)); background:#fff; transform-origin:50% 100%; transition:margin var(--d-move) var(--e-std), border-radius var(--d-move) var(--e-std); }
+/* バッグは持ち手・ふちと同じ茶色。中の線・丸のふち・消した文字は、茶色の上でも見える濃さにする */
+.bag { --fat:0; --line:#d6ae84; --line-strong:#8a5a3a; --muted:#6b4a33; position:relative; margin:0 calc(28px - 28px * var(--fat)); border:3px solid var(--edge); border-radius:10px 10px calc(20px + 16px * var(--fat)) calc(20px + 16px * var(--fat)); background:#f1d3b2; transform-origin:50% 100%; transition:margin var(--d-move) var(--e-std), border-radius var(--d-move) var(--e-std); }
 /* 持ち手はロコの後ろ */
 .handle { position:absolute; top:35px; left:50%; width:208px; height:64px; margin-left:-104px; }
 .hem { height:14px; margin:0; border-radius:6px 6px 0 0; background:#f1d3b2; border-bottom:2px dashed #8a5a3a; }
@@ -118,7 +119,9 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 .rest-none { margin:0; padding:var(--s3) 0; text-align:center; color:var(--ink-2); }
 .srow { background:#fff; }
 .bag .srow { background:none; }
+.bag .srow:not(.on) .circle { background:#fff; }
 .srow.flying { position:relative; z-index:3; background:#fff; border-radius:var(--r-m); box-shadow:0 4px 16px rgba(0,0,0,0.2); }
+.bag .srow.flying { background:#f1d3b2; }
 .s-check .name { flex:1; min-width:0; }
 .s-check { gap:12px; }
 .dock { display:flex; gap:var(--s2); padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
@@ -185,7 +188,7 @@ body { background:var(--page); color:var(--ink); font-family:var(--sans); font-s
 </div>
 
 <script>
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 const $ = id => document.getElementById(id);
 // ロコの顔のドット絵（ビーバー。15×16マス。メモ箱の web/loco.js・favicon.svg と同じ絵）
 const ROCO = '<svg viewBox="-0.5 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + (() => {
